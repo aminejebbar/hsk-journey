@@ -44,3 +44,25 @@ The main source has no `a3` or `o4`, both needed in lesson 1. The second source 
 - The barrier never opens before the verdict. The scene-complete card waits for the animation to finish; input is never blocked (Continue is accepted immediately, "Restart lesson" always works). With `prefers-reduced-motion: reduce` timers are zero and CSS animations are disabled, so states jump to their end.
 - The animation is isolated in `apps/web/src/engine/SceneBackdrop.tsx` with `gateAnimation.ts`, `gateGeometry.ts` and CSS in `styles/base.css`: inline SVG and CSS only, original art, colours from theme tokens, beep generated with Web Audio (no audio file, no new dependency). It is driven by the scene `background` name (`security_gate`) and the step `on_pass` effect (`open_gate`) from the lesson JSON, so it can be replaced at M8 without touching the engine.
 - This is an approved exception to "no UI polish before milestone M8" for the scene 1.3 slice. `docs/script/` was not edited.
+
+## Decisions (2026-12-30, Dev A) — proposed by Dev A, to confirm with Dev B
+
+### Local development only: no domain, no deployment for now
+- Proposed by Dev A, to confirm with Dev B.
+- We stay local. No domain purchase, no staging or production deployment (Workers, D1, custom domain) until a later decision.
+- M0.2 (domain, Worker, D1, deploy pipeline) is deferred, not cancelled: issue #2 stays open and out of the current milestone scope.
+- **Effect on the M0 "Done when"**: the deployment clause is dropped for now. M0 is done when an invalid lesson file fails CI; the placeholder page runs locally with `pnpm dev`. The original wording ("A placeholder page deploys automatically to the domain and an invalid lesson file fails CI") applies again once deployment is unblocked.
+- Consequences: no Wrangler deploy workflow and no Cloudflare secrets in CI for now; the CI check remains lint, format, typecheck, tests and content validation.
+
+### Accounts will use a Clerk development instance, locally
+- Proposed by Dev A, to confirm with Dev B.
+- When accounts arrive (M2), we use a Clerk development instance, local development only. No Clerk application is created now.
+- Development keys stay in `apps/api/.dev.vars` locally (gitignored); no Wrangler secrets are set up.
+- M2.5 (Clerk production instance and DNS records) is deferred until deployment is decided.
+- **Effect on the M2 "Done when"**: "A guest plays, signs up, and finds the same progress on a second device" is simulated with a second browser profile against the local app; no hosted environment or production instance is involved for now.
+
+### Real-phone testing postponed
+- Proposed by Dev A, to confirm with Dev B.
+- Real-phone testing (iPhone and Android) is postponed by Dev A for now. Tests run in desktop browsers, including headless Chromium at phone width with a synthetic microphone; no real voice and no real device is exercised.
+- **Effect on the M1 "Done when"**: M1 must not be marked as done until real-phone testing happens. The M1 "Done when" ("On an iPhone and an Android phone, scene 1.3 (security gate) plays, the gate opens on a flat tone, and it works without a mic") stays unchanged and open.
+- Issues whose acceptance depends on real-phone testing stay open until then: #7 (M1.2) and #10 (M1.5) are not closed by their implementation PRs. M5.1 (#31, test with 5 to 10 real beginners and tune tone thresholds) is where real voices and real phones are exercised. Issues that do not depend on a phone, such as #11 (M1.6), can close on their own.
