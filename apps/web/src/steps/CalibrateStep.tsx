@@ -16,6 +16,49 @@ const DEFAULT_PROMPTS = ["Say aaa normally", "then a bit higher", "then a bit lo
 
 type Status = "idle" | "recording" | "error" | "done";
 
+export interface CalibrateStepActionsProps {
+  status: Status;
+  takeIndex: number;
+  recording: boolean;
+  onTake: () => void;
+  onSkip: () => void;
+  onContinue: () => void;
+}
+
+/**
+ * Action buttons of the calibration step. Skip is only offered while the
+ * calibration is unresolved: once a take sequence has succeeded, only Continue
+ * is shown, so a stray click on Skip cannot wipe the saved range.
+ */
+export function CalibrateStepActions({
+  status,
+  takeIndex,
+  recording,
+  onTake,
+  onSkip,
+  onContinue,
+}: CalibrateStepActionsProps) {
+  if (status === "done") {
+    return (
+      <div className="button-row">
+        <button type="button" className="button button-primary" onClick={onContinue}>
+          Continue
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="button-row">
+      <button type="button" className="button button-primary" onClick={onTake} disabled={recording}>
+        {status === "error" ? "Try again" : takeIndex === 0 ? "Start calibration" : "Record"}
+      </button>
+      <button type="button" className="button" onClick={onSkip}>
+        Skip
+      </button>
+    </div>
+  );
+}
+
 /**
  * Records the comfortable pitch range in one short take per prompt (normally
  * three: normal, higher, lower). The privacy sentence is shown before the
@@ -113,25 +156,14 @@ export function CalibrateStep({ step, onDone }: StepProps<CalibrateStepData>) {
           {message}
         </p>
       ) : null}
-      <div className="button-row">
-        {status === "done" ? (
-          <button type="button" className="button button-primary" onClick={() => onDone()}>
-            Continue
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="button button-primary"
-            onClick={() => void handleTake()}
-            disabled={recording}
-          >
-            {status === "error" ? "Try again" : takeIndex === 0 ? "Start calibration" : "Record"}
-          </button>
-        )}
-        <button type="button" className="button" onClick={handleSkip}>
-          Skip
-        </button>
-      </div>
+      <CalibrateStepActions
+        status={status}
+        takeIndex={takeIndex}
+        recording={recording}
+        onTake={() => void handleTake()}
+        onSkip={handleSkip}
+        onContinue={() => onDone()}
+      />
     </div>
   );
 }
