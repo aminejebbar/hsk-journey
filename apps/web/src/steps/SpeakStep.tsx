@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { SpeakStep as SpeakStepData } from "@hsk-journey/shared";
-import { VOICE_CONFIG } from "@hsk-journey/voice";
+import { VOICE_CONFIG, type VoicedSample } from "@hsk-journey/voice";
 import { loadPitchRange } from "../audio/calibration";
 import { MicrophoneError, recordPitch } from "../audio/capture";
-import { analyzeTone1Recording } from "../audio/speakAnalysis";
+import { analyzeTone1Recording, recordingContour } from "../audio/speakAnalysis";
 import { appendEventSafe, makeReviewEvent } from "../storage/events";
+import { PitchCurve } from "./PitchCurve";
+import { tone1TargetLevel } from "./pitchCurveMath";
 import {
   attemptForVerdict,
   decideSpeakOutcome,
@@ -39,6 +41,11 @@ export function SpeakStep({
   const [phase, setPhase] = useState<SpeakPhase>(restored?.phase ?? "idle");
   const [triesUsed, setTriesUsed] = useState(restored?.triesUsed ?? 0);
   const [message, setMessage] = useState<string | null>(restored?.message ?? null);
+  /** Learner contour and flat target of the last missed try, shown as an overlay. */
+  const [overlay, setOverlay] = useState<{
+    samples: VoicedSample[];
+    targetLevel: number | null;
+  } | null>(null);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -82,16 +89,23 @@ export function SpeakStep({
     if (busy) return;
     setPhase("recording");
     setMessage(null);
+    setOverlay(null);
     try {
       const recording = await recordPitch(VOICE_CONFIG.captureMs);
       if (!mounted.current) return;
       setPhase("checking");
 
+      const range = loadPitchRange();
+      const contour = recordingContour(recording.samples, recording.sampleRate);
       const verdict: SpeakVerdict = assessed
-        ? analyzeTone1Recording(recording.samples, recording.sampleRate, loadPitchRange()).verdict
+        ? analyzeTone1Recording(recording.samples, recording.sampleRate, range).verdict
         : "pass";
       const decision = decideSpeakOutcome(verdict, triesUsed, maxTries);
       const nextMessage = speakFeedbackMessage(verdict, decision, hint, assessed);
+      // Off target: overlay the learner's curve with the flat tone 1 target (script 1.3).
+      if (verdict === "adjust" && contour.length > 0) {
+        setOverlay({ samples: contour, targetLevel: tone1TargetLevel(range, contour) });
+      }
       // Persist the attempt at verdict time: a reload before Continue restores
       // these tries and this verdict instead of offering a new attempt.
       const attempt = attemptForVerdict(stepKey, verdict, decision, nextMessage);
@@ -140,6 +154,14 @@ export function SpeakStep({
         >
           {message}
         </p>
+      ) : null}
+
+      {overlay ? (
+        <PitchCurve
+          samples={overlay.samples}
+          targetLevel={overlay.targetLevel}
+          ariaLabel="Your pitch curve overlaid with the flat tone 1 target"
+        />
       ) : null}
 
       <div className="button-row">

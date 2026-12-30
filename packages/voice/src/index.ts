@@ -1,4 +1,5 @@
 export { VOICE_CONFIG, type VoiceConfig } from "./config.ts";
+export { createLivePitchTracker, type LivePitchTracker } from "./live.ts";
 export { extractPitchFrames, rms, type PitchFrame } from "./pitch.ts";
 export {
   calibrateRange,

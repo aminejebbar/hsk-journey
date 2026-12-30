@@ -10,6 +10,7 @@ import {
 } from "@hsk-journey/voice";
 import { completeCalibration, skipCalibration } from "../audio/calibration";
 import { MicrophoneError, recordPitch } from "../audio/capture";
+import { PitchCurve } from "./PitchCurve";
 import type { StepProps } from "./types";
 
 const DEFAULT_PROMPTS = ["Say aaa normally", "then a bit higher", "then a bit lower"];
@@ -70,6 +71,7 @@ export function CalibrateStep({ step, onDone }: StepProps<CalibrateStepData>) {
   const [takeIndex, setTakeIndex] = useState(0);
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState<string | null>(null);
+  const [liveSamples, setLiveSamples] = useState<VoicedSample[]>([]);
   const collectedRef = useRef<VoicedSample[]>([]);
   const mounted = useRef(true);
 
@@ -88,8 +90,13 @@ export function CalibrateStep({ step, onDone }: StepProps<CalibrateStepData>) {
     if (recording || status === "done") return;
     setStatus("recording");
     setMessage(null);
+    setLiveSamples([]);
     try {
-      const take = await recordPitch(VOICE_CONFIG.captureMs);
+      const take = await recordPitch(VOICE_CONFIG.captureMs, {
+        onProgress: (samples) => {
+          if (mounted.current) setLiveSamples(samples);
+        },
+      });
       if (!mounted.current) return;
       const frames = extractPitchFrames(take.samples, take.sampleRate);
       const voiced = voicedSamples(frames);
@@ -151,6 +158,9 @@ export function CalibrateStep({ step, onDone }: StepProps<CalibrateStepData>) {
         </p>
       )}
       {recording ? <p role="status">Listening…</p> : null}
+      {status !== "done" && (recording || liveSamples.length > 0) ? (
+        <PitchCurve samples={liveSamples} ariaLabel="Live pitch curve of your voice" />
+      ) : null}
       {message ? (
         <p role="status" className="feedback">
           {message}
