@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ListenChooseStep as ListenChooseData } from "@hsk-journey/shared";
 import { playAudio } from "../audio/player";
+import { appendEventSafe, makeReviewEvent, ratingForSpeakTry } from "../storage/events";
 import { answerLabel, buildRounds, choiceView, feedbackFor, findItem } from "./listenChooseLogic";
 import type { StepProps } from "./types";
 
@@ -20,6 +21,8 @@ export function ListenChooseStep({ step, lesson, onDone }: StepProps<ListenChoos
   const [roundIndex, setRoundIndex] = useState(0);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [audioFailed, setAudioFailed] = useState(false);
+  // Misses per prompt within this exercise, for the silent review rating.
+  const missesRef = useRef<Record<string, number>>({});
 
   const total = rounds.length;
   const promptId = rounds[Math.min(roundIndex, Math.max(0, total - 1))];
@@ -50,6 +53,15 @@ export function ListenChooseStep({ step, lesson, onDone }: StepProps<ListenChoos
     if (answer || !promptId) return;
     const result = feedbackFor(step, promptId, choiceId, answerLabel(step, lesson, promptId));
     setAnswer({ chose: choiceId, correct: result.correct, message: result.message });
+    // Silent review event for the heard item: first-try right = good, right after
+    // a miss = hard, wrong = again (never shown as a score, never blocks).
+    if (findItem(lesson, promptId)) {
+      const missesBefore = missesRef.current[promptId] ?? 0;
+      appendEventSafe(
+        makeReviewEvent(promptId, "listen", ratingForSpeakTry(result.correct, missesBefore)),
+      );
+      if (!result.correct) missesRef.current[promptId] = missesBefore + 1;
+    }
     if (result.correct) {
       playPrompt(promptId);
     } else {
