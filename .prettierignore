@@ -1,0 +1,8 @@
+# Markdown is excluded for now to avoid reformatting existing docs in this PR;
+# enable markdown formatting in a dedicated docs change.
+*.md
+
+# Generated and content files
+pnpm-lock.yaml
+content/
+apps/web/public/audio/
