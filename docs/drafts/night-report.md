@@ -228,44 +228,47 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 
 **Verification after fixes:** `pnpm check` → 58 tests pass (was 46: +3 gate geometry, +3 backdrop render, +6 speak flow); `pnpm build` → succeeds (103.79 kB gzip JS). Not verified in a real browser: visual gate rendering at phone width and the click flow (no browser automation available); the geometry is checked numerically against the viewBox.
 
-**Fix 4 — low flat hum (100 Hz) passes tone 1 without calibration:** thresholds unchanged, see the proposal below.
+**Fix 4 — low flat hum (100 Hz) passes tone 1 without calibration:** thresholds unchanged; fixed by adding calibration scene 1.2 (approved and implemented below).
 
-## Proposal: add calibration scene 1.2 (waiting for approval)
+## Calibration scene 1.2 — approved and implemented
 
-**Problem:** without a calibrated range, `classifyTone` only checks that the contour is flat and long enough, so any steady hum (e.g. 100 Hz) passes tone 1. The "upper part of the range" rule (`tone1.minPositionInRange = 0.45`) is only applied when `options.range` is present, and nothing in the current content sets it.
+**What was done**
+- `content/chapter-01/lesson-01.json`: added scene `1.2` (`background: "arrivals_hall"`) before `1.3`, `next: "1.3"`. Learner-facing text is taken verbatim from `docs/script/chapter-01.md` §1.2:
+  - `say` (tuantuan): "Say aaa normally, then a bit higher, then a bit lower."
+  - `calibrate` prompts: "Say aaa normally", "then a bit higher", "then a bit lower".
+  - The privacy sentence "Your voice is analysed on your device and never sent." was already rendered by `CalibrateStep` before the Start button (so before the permission prompt). No new audio, no Chinese content added.
+- `CalibrateStep.tsx`: one short take per prompt (`VOICE_CONFIG.captureMs` each). Each take is pitch-analysed; a silent/too-short take (fewer than `minVoicedFrames`) shows "I could not hear enough voice. Try again, or skip." and keeps the same prompt — retry never blocks. After the last successful take, all voiced samples are combined (`combineVoicedSamples`) and `calibrateRange` is saved via `savePitchRange`. The button reads "Start calibration" → "Record" → "Try again" on error; "Skip" is always visible.
+- Skip calls `clearPitchRange()` then completes the step: no range is saved, the classifier keeps the contour-only check, and the tone step never asks again.
+- `SceneEngine.tsx`: a "Restart lesson" button (in the scene header, always visible, and on the scene-complete card) clears the cursor, clears the calibrated range and returns to the first scene (1.2), so calibration can be redone.
+- `progress.ts`: resume key bumped from `hsk-journey:progress:v1` to `hsk-journey:progress:v2`. A 1.3 cursor saved under v1 is ignored, so the app opens on scene 1.2 instead of jumping to 1.3.
+- `packages/voice/src/tone.ts`: added `combineVoicedSamples(takes)` (pure flatten, exported). **No voice threshold changed** (`VOICE_CONFIG` untouched).
 
-**What the sources say**
-- `docs/script/chapter-01.md` §1.2 "Your voice (calibration)": required mic button and live pitch curve; Tuántuan: "Say aaa normally, then a bit higher, then a bit lower."; the app stores the player's comfortable range; shown before the permission prompt: "Your voice is analysed on your device and never sent."
-- `docs/SCENE_MAP.md`: `1.2 Calibration | say, calibrate | Privacy sentence before permission prompt`; scene 1.3 is the M1 slice and comes after it.
-- `CalibrateStep` and `calibrateRange` already exist; the calibrate step is just not in `content/chapter-01/lesson-01.json`.
+**How to test**
+- `pnpm check` → 66 tests pass, content check reports `1 lesson(s), 2 scene(s)`.
+- `pnpm build` → succeeds (104.04 kB gzip JS).
+- Manual (`pnpm dev`): app opens on scene 1.2 (Tuántuan line → Continue → calibrate step with three prompts and the privacy sentence). Record three takes; leave one silent to see the retry message; click Skip to get the contour-only path; then go through 1.3 and use "Restart lesson" to come back to 1.2.
 
-**Proposed change (content + small component update)**
-1. Add scene `1.2` before `1.3` in `content/chapter-01/lesson-01.json` (schema already supports it):
-   ```json
-   {
-     "id": "1.2",
-     "background": "arrivals_hall",
-     "steps": [
-       { "type": "say", "speaker": "tuantuan", "text": "Say aaa normally, then a bit higher, then a bit lower." },
-       { "type": "calibrate", "prompts": ["Say aaa normally.", "A bit higher.", "A bit lower."] }
-     ],
-     "next": "1.3"
-   }
-   ```
-   The privacy sentence is already rendered by `CalibrateStep` before the "Start calibration" button (so before the permission prompt). No new audio or Chinese content is invented; the English lines come from the script.
-2. Update `CalibrateStep` to record one short take per prompt (3 × `captureMs`, about 1.5 s each) instead of one 1.5 s take for all three levels, combine the voiced samples and call `calibrateRange` once. A single take for normal → higher → lower is too tight to be reliable.
-3. With a saved range, the existing classifier rejects a 100 Hz hum: e.g. a range of 150–300 Hz maps 100 Hz to position 0 (below 0.45) → `adjust` / `too_low`, without touching any threshold.
-4. Tests to add: multi-take calibration range, calibrate step renders all prompts and records one take per prompt (render smoke), and a `classifyTone` test with a low hum against a calibrated range (already exists for a synthetic low value; add one built from real 100 Hz sine frames through `extractPitchFrames` → `not pass`).
-5. Open question: if the player skips calibration, the classifier stays contour-only (current behaviour). Option A: keep skipping allowed and document that tone 1 is then only shape-checked; option B: ask again at the first tone step. Your call.
+**Tests added**
+- `packages/voice/src/pitch.test.ts`: a 100 Hz sine through `extractPitchFrames` → `voicedSamples` → `classifyTone` gives `adjust` / `too_low` with a calibrated range (150–300 Hz), and still `pass` without a range (documents the contour-only limitation).
+- `packages/voice/src/tone.test.ts`: `combineVoicedSamples` + `calibrateRange` across three takes (normal 7, higher 12, lower 4 semitones → range 4–12).
+- `apps/web/src/audio/calibration.test.ts` (3 tests): save/load, clear, corrupt/incomplete values ignored.
+- `apps/web/src/engine/progress.test.ts` (+1 test): a v1 cursor at 1.3 is ignored; the lesson with scene 1.2 opens at 1.2.
+- `apps/web/src/steps/steps.render.test.tsx` (+1 test, updated 2): SceneEngine starts on scene 1.2 with the script text and a "Restart lesson" button; CalibrateStep renders the three prompts, privacy sentence, "Take 1 of 3", "Start calibration" and "Skip", including when built from the real lesson JSON.
 
-**Status:** not implemented, waiting for approval (touches content JSON and the calibrate flow).
+**What is untested**
+- Real microphone calibration takes (3 recordings), the retry-on-silence path and the Skip/clear-range path were not exercised in a browser; the take loop lives in the component and is only covered by server rendering plus the pure range tests.
+- "Restart lesson" click behaviour was not clicked in a browser (render test checks the button exists; cursor/range clearing functions are unit-tested separately).
+
+**Decisions to confirm**
+- Skip clears any previously saved calibrated range (skipped = contour-only). "Restart lesson" also clears the calibrated range so calibration is redone.
+- Progress key is now `hsk-journey:progress:v2`; the old v1 cursor is intentionally ignored.
 
 ## Decisions to confirm
 - **Voice thresholds** in `packages/voice/src/config.ts` are starting values; tune with real recordings before beta (M5.1).
 - **Other tones**: `speak` steps in `tone` mode for tones 2–4, and modes `any`/`burst`, accept any voice input for now (no assessment). Documented in code and here; real tone 2–4 analysis is M3.3.
-- **Calibration step** exists as a component but no scene uses it yet (content has no `calibrate` step). Either add it to lesson 1.2 content later or leave it optional.
+- **Calibration scene 1.2** is now in the content (three takes). Skipping clears any saved range and leaves the contour-only check, without asking again at the tone step. "Restart lesson" clears the cursor and the range so calibration can be redone.
 - **Gate behaviour**: the gate opens whenever the speak step completes (pass, No mic, or after two tries). The pass message differs; nothing blocks.
-- **Resume storage** stays `localStorage` (`hsk-journey:progress:v1`); the new event log uses IndexedDB (`hsk-journey` / `events`). Moving the cursor to IndexedDB is left for M1.5 completion.
+- **Resume storage** stays `localStorage` (`hsk-journey:progress:v2`; v1 cursors at 1.3 are ignored on purpose); the event log uses IndexedDB (`hsk-journey` / `events`). Moving the cursor and the calibrated range to IndexedDB is left for M1.5 completion.
 - **Markdown excluded from Prettier** (carried from M0.1); night report and docs are not auto-formatted.
 - **Extra dependencies used**: none beyond the pre-approved list (react, react-dom, vite, @vitejs/plugin-react, zod, pitchy, vitest and their types). No `ts-fsrs` yet, so M1.6 was not started.
 
@@ -293,35 +296,41 @@ Note: `pnpm check` needs the audio files present (`node scripts/fetch-audio.mjs`
 
 Run with `pnpm dev` on `http://localhost:5173` (Chrome or Edge recommended; microphone needs `localhost` or https):
 
-1. Scene 1.3 opens on Tuántuan's line "High and flat, like that beep." with the security gate closed (barrier down, light red).
-2. Click **Continue** → trace step shows three tone-coloured letters `ā ō ē` and a dashed horizontal guide.
-3. Click `ā` → `a1.m4a` plays. Click `ō` → `o1.m4a` plays. Click `ē` → `e1.m4a` plays.
-4. Draw a flat line across the pad with the mouse/finger → "Nice and steady." Draw a slanted or very short stroke → tip "e is said far back in the mouth, lips unrounded."; Continue is still available.
-5. Click **Continue** → speak step shows a big red `ā`, hint "Hold the note. Don’t let it drop.", "Tries left: 2 of 2", **Say it** and **No mic**.
-6. Click **No mic** → step completes, gate barrier rotates open and the light turns green, "Scene 1.3 complete". (No review event is recorded.)
-7. Click **Restart scene** → back to step 1.
-8. Refresh the page mid-scene → it resumes at the same step (localStorage cursor).
-9. Click **Say it**, allow the microphone, hold a steady high "ā" for about a second → "High and flat: that is tone 1." → **Continue** → gate opens.
-10. Click **Restart scene**, click **Say it** and say a clearly rising or falling "á/à" → "Hold the note. Don’t let it drop." and "Tries left: 1 of 2". Do it again → "No worries, the story continues." → **Continue** → gate opens.
-11. Stay silent after clicking **Say it** → "I did not hear you. That is not a mistake: try again, or use No mic." and tries stay at 2 of 2.
-12. Refuse the microphone permission → a plain message, **No mic** still works.
-13. DevTools → Application → IndexedDB → `hsk-journey` → `events`: review and progress events appear after steps 6/9/10.
-14. Gate check: resize the window to phone width (e.g. 375 px in DevTools device mode). The barrier stays attached to the left post when closed and open, and the opened barrier is fully visible (not clipped at the top).
-15. After a pass or after the second miss, **No mic** is no longer shown (only Continue). The review event is already in IndexedDB at that moment: reload before clicking Continue and check the event is still there once.
+1. The app opens on **Scene 1.2**: Tuántuan says "Say aaa normally, then a bit higher, then a bit lower." Click **Continue**.
+2. Calibrate step shows the three prompts, "Take 1 of 3: Say aaa normally", the privacy sentence "Your voice is analysed on your device and never sent." and the buttons **Start calibration** / **Skip**.
+3. Click **Start calibration**, allow the microphone, say "aaa" at a normal pitch → the step moves to "Take 2 of 3: then a bit higher". Say a higher "aaa" → "Take 3 of 3: then a bit lower". Say a lower "aaa" → "Saved your comfortable range." → **Continue**.
+4. Retry path: click **Restart lesson** (top right of the scene) to redo 1.2, start calibration and stay silent on take 1 → "I could not hear enough voice. Try again, or skip." and the same prompt stays; **Try again** works and **Skip** is still available.
+5. Skip path: click **Skip** → moves to 1.3; no calibrated range is stored and the tone step does not ask again.
+6. Scene 1.3 opens on Tuántuan's line "High and flat, like that beep." with the security gate closed (barrier down, light red).
+7. Click **Continue** → trace step shows three tone-coloured letters `ā ō ē` and a dashed horizontal guide.
+8. Click `ā` → `a1.m4a` plays. Click `ō` → `o1.m4a` plays. Click `ē` → `e1.m4a` plays.
+9. Draw a flat line across the pad with the mouse/finger → "Nice and steady." Draw a slanted or very short stroke → tip "e is said far back in the mouth, lips unrounded."; Continue is still available.
+10. Click **Continue** → speak step shows a big red `ā`, hint "Hold the note. Don’t let it drop.", "Tries left: 2 of 2", **Say it** and **No mic**.
+11. Click **No mic** → step completes, gate barrier rotates open and the light turns green, "Scene 1.3 complete". (No review event is recorded.)
+12. Refresh the page mid-scene → it resumes at the same step (localStorage cursor, key `hsk-journey:progress:v2`).
+13. Click **Say it**, allow the microphone, hold a steady high "ā" for about a second → "High and flat: that is tone 1." → **Continue** → gate opens. With a calibrated range from step 3, a low 100 Hz hum should be rejected ("Hold the note…", tries 1 of 2) instead of passing.
+14. Click **Restart lesson**, go back through 1.2 (or Skip), reach the speak step again, click **Say it** and say a clearly rising or falling "á/à" → "Hold the note. Don’t let it drop." and "Tries left: 1 of 2". Do it again → "No worries, the story continues." → **Continue** → gate opens.
+15. Stay silent after clicking **Say it** → "I did not hear you. That is not a mistake: try again, or use No mic." and tries stay at 2 of 2.
+16. Refuse the microphone permission → a plain message, **No mic** still works.
+17. DevTools → Application → IndexedDB → `hsk-journey` → `events`: review and progress events appear after steps 11/13/14.
+18. Gate check: resize the window to phone width (e.g. 375 px in DevTools device mode). The barrier stays attached to the left post when closed and open, and the opened barrier is fully visible (not clipped at the top).
+19. After a pass or after the second miss, **No mic** is no longer shown (only Continue). The review event is already in IndexedDB at that moment: reload before clicking Continue and check the event is still there once.
+20. A 1.3 cursor saved by the previous build (localStorage key `hsk-journey:progress:v1`) must be ignored: the app opens on 1.2. **Restart lesson** at any time brings you back to 1.2 and clears the calibrated range.
 
 ## Known bugs and limitations
 - **Not exercised in a real browser by the agent**: clicks, pointer drawing, audio playback, microphone capture, IndexedDB and resume were only verified by unit tests, server-side rendering, build and HTTP probes. Bugs may remain in real interaction.
 - **Tone thresholds are unvalidated**: `VOICE_CONFIG.tone1` values (3 st range, 1.5 st drift, 250 ms) are educated guesses; real voices may be rejected or accepted wrongly.
 - **Tones 2–4 and `any`/`burst` modes accept any voice** (no assessment yet).
-- **Low flat hum passes tone 1 without calibration** (e.g. a steady 100 Hz hum): without a calibrated range only flatness and duration are checked. Thresholds left unchanged; fix proposed via scene 1.2 above, waiting for approval.
-- **Calibration step unreachable** from current content (no `calibrate` step in `lesson-01.json`).
+- **Contour-only when calibration is skipped**: a low flat hum (e.g. 100 Hz) still passes tone 1 if the player skipped scene 1.2 or calibration is unavailable (no microphone); with a calibrated range it is rejected as `too_low` (tested with a 100 Hz sine).
+- **Calibration takes are not tested with a real microphone**: the 3-take loop, retry-on-silence and Skip paths live in the component and were only checked by render tests and pure range tests.
 - **Missing audio in dev returns `index.html`** (Vite SPA fallback), surfacing as a generic audio error rather than a 404.
-- **Resume cursor in `localStorage`**, not IndexedDB yet (M1.5 partial).
-- **Bundle**: 103.55 kB gzip JS (budget 250 kB), includes React and Zod.
+- **Resume cursor and calibrated range in `localStorage`**, not IndexedDB yet (M1.5 partial).
+- **Bundle**: 104.04 kB gzip JS (budget 250 kB), includes React and Zod.
 - **Node 24 + pnpm 12 + TypeScript 6.0.3** pinned; `typescript-eslint` 8.79 does not support TypeScript 7 yet.
 
 ## Next steps
 - M1.5 completion: move the resume cursor and calibrated range into IndexedDB, read the event log in the UI, prepare sync payloads (`EventBatchSchema`).
+- M3.2: remaining lesson 1 scenes 1.1 and 1.4–1.10 content from the script (only 1.2 and 1.3 exist in `lesson-01.json` so far).
 - M1.6 `packages/srs`: needs `ts-fsrs` dependency approval; then events → FSRS cards with tests.
 - M3.3: tone 2, 3, 4 and neutral analysis in `packages/voice` (same `classifyTone` entry point, new branches and thresholds in `config.ts`).
 - M1.2/M1.3 follow-ups: M1.5 event wiring done; audio slow-playback control when content asks for it; real-phone tests (iPhone Safari and Android Chrome) for audio unlock and microphone.
