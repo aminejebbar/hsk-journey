@@ -210,6 +210,56 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 **Why partial**
 - The resume cursor still lives in `localStorage` (Phase 4 code, tested); moving it into IndexedDB was left out to avoid destabilising the verified engine without a browser to test it.
 
+## Post-run fixes (after review, 2026-12-30)
+
+**Fix 1 — gate barrier attached and fully visible (`fix(web): hinge the gate barrier on its post and keep it inside the viewBox`)**
+- The gate is now an inline SVG with a fixed `viewBox="0 0 300 200"` (`apps/web/src/engine/SceneBackdrop.tsx`), so it scales with the container width instead of using percentage positioning.
+- Barrier arm is a rect hinged on the left post at `(66, 136)` (`gateGeometry.ts` constants), closed it reaches the right post at `x = 228`; open it rotates `-50deg` around the hinge with `transform-box: view-box`. The CSS no longer positions the barrier with `left/right: 22%`, so it can't detach from the post; the arm stays inside the viewBox at every width, so `overflow: hidden` cannot clip it at phone width.
+- Tests: `gateGeometry.test.ts` (3 tests: hinge on the left post, closed arm reaches the right post, closed and open arm corners inside the viewBox) and `SceneBackdrop.test.tsx` (3 tests: SVG markup closed, `data-open="true"` with `open_gate`, plain backdrop for other backgrounds).
+
+**Fix 2 — "No mic" hidden once the step is resolved (`fix(web): record speak review events at verdict time and hide No mic once resolved`)**
+- `speakFlow.ts` `shouldShowNoMic(phase)` returns false for `passed` and `exhausted`; the button is only rendered while the step is unresolved (idle, recording, checking, adjust, mic error).
+- Tested in `speakFlow.test.ts` (phase list filtered).
+
+**Fix 3 — review event recorded at verdict time**
+- `speakFlow.ts` `decideSpeakOutcome(verdict, triesUsedBefore, maxTries)` decides phase, tries used and the rating to record immediately: pass on first try → `good`, pass after one miss → `hard`, last try missed → `again` (recorded at that verdict), `not_heard` → no rating and no try consumed, intermediate miss → no rating yet.
+- `SpeakStep.tsx` appends the event as soon as the verdict is known (before Continue), and `finish()` no longer records anything, so clicking Continue or reloading cannot duplicate or lose it. "No mic" still records nothing.
+- Tests: `speakFlow.test.ts` (6 tests: all verdict/try combinations and the No mic visibility list).
+
+**Verification after fixes:** `pnpm check` → 58 tests pass (was 46: +3 gate geometry, +3 backdrop render, +6 speak flow); `pnpm build` → succeeds (103.79 kB gzip JS). Not verified in a real browser: visual gate rendering at phone width and the click flow (no browser automation available); the geometry is checked numerically against the viewBox.
+
+**Fix 4 — low flat hum (100 Hz) passes tone 1 without calibration:** thresholds unchanged, see the proposal below.
+
+## Proposal: add calibration scene 1.2 (waiting for approval)
+
+**Problem:** without a calibrated range, `classifyTone` only checks that the contour is flat and long enough, so any steady hum (e.g. 100 Hz) passes tone 1. The "upper part of the range" rule (`tone1.minPositionInRange = 0.45`) is only applied when `options.range` is present, and nothing in the current content sets it.
+
+**What the sources say**
+- `docs/script/chapter-01.md` §1.2 "Your voice (calibration)": required mic button and live pitch curve; Tuántuan: "Say aaa normally, then a bit higher, then a bit lower."; the app stores the player's comfortable range; shown before the permission prompt: "Your voice is analysed on your device and never sent."
+- `docs/SCENE_MAP.md`: `1.2 Calibration | say, calibrate | Privacy sentence before permission prompt`; scene 1.3 is the M1 slice and comes after it.
+- `CalibrateStep` and `calibrateRange` already exist; the calibrate step is just not in `content/chapter-01/lesson-01.json`.
+
+**Proposed change (content + small component update)**
+1. Add scene `1.2` before `1.3` in `content/chapter-01/lesson-01.json` (schema already supports it):
+   ```json
+   {
+     "id": "1.2",
+     "background": "arrivals_hall",
+     "steps": [
+       { "type": "say", "speaker": "tuantuan", "text": "Say aaa normally, then a bit higher, then a bit lower." },
+       { "type": "calibrate", "prompts": ["Say aaa normally.", "A bit higher.", "A bit lower."] }
+     ],
+     "next": "1.3"
+   }
+   ```
+   The privacy sentence is already rendered by `CalibrateStep` before the "Start calibration" button (so before the permission prompt). No new audio or Chinese content is invented; the English lines come from the script.
+2. Update `CalibrateStep` to record one short take per prompt (3 × `captureMs`, about 1.5 s each) instead of one 1.5 s take for all three levels, combine the voiced samples and call `calibrateRange` once. A single take for normal → higher → lower is too tight to be reliable.
+3. With a saved range, the existing classifier rejects a 100 Hz hum: e.g. a range of 150–300 Hz maps 100 Hz to position 0 (below 0.45) → `adjust` / `too_low`, without touching any threshold.
+4. Tests to add: multi-take calibration range, calibrate step renders all prompts and records one take per prompt (render smoke), and a `classifyTone` test with a low hum against a calibrated range (already exists for a synthetic low value; add one built from real 100 Hz sine frames through `extractPitchFrames` → `not pass`).
+5. Open question: if the player skips calibration, the classifier stays contour-only (current behaviour). Option A: keep skipping allowed and document that tone 1 is then only shape-checked; option B: ask again at the first tone step. Your call.
+
+**Status:** not implemented, waiting for approval (touches content JSON and the calibrate flow).
+
 ## Decisions to confirm
 - **Voice thresholds** in `packages/voice/src/config.ts` are starting values; tune with real recordings before beta (M5.1).
 - **Other tones**: `speak` steps in `tone` mode for tones 2–4, and modes `any`/`burst`, accept any voice input for now (no assessment). Documented in code and here; real tone 2–4 analysis is M3.3.
@@ -256,11 +306,14 @@ Run with `pnpm dev` on `http://localhost:5173` (Chrome or Edge recommended; micr
 11. Stay silent after clicking **Say it** → "I did not hear you. That is not a mistake: try again, or use No mic." and tries stay at 2 of 2.
 12. Refuse the microphone permission → a plain message, **No mic** still works.
 13. DevTools → Application → IndexedDB → `hsk-journey` → `events`: review and progress events appear after steps 6/9/10.
+14. Gate check: resize the window to phone width (e.g. 375 px in DevTools device mode). The barrier stays attached to the left post when closed and open, and the opened barrier is fully visible (not clipped at the top).
+15. After a pass or after the second miss, **No mic** is no longer shown (only Continue). The review event is already in IndexedDB at that moment: reload before clicking Continue and check the event is still there once.
 
 ## Known bugs and limitations
 - **Not exercised in a real browser by the agent**: clicks, pointer drawing, audio playback, microphone capture, IndexedDB and resume were only verified by unit tests, server-side rendering, build and HTTP probes. Bugs may remain in real interaction.
 - **Tone thresholds are unvalidated**: `VOICE_CONFIG.tone1` values (3 st range, 1.5 st drift, 250 ms) are educated guesses; real voices may be rejected or accepted wrongly.
 - **Tones 2–4 and `any`/`burst` modes accept any voice** (no assessment yet).
+- **Low flat hum passes tone 1 without calibration** (e.g. a steady 100 Hz hum): without a calibrated range only flatness and duration are checked. Thresholds left unchanged; fix proposed via scene 1.2 above, waiting for approval.
 - **Calibration step unreachable** from current content (no `calibrate` step in `lesson-01.json`).
 - **Missing audio in dev returns `index.html`** (Vite SPA fallback), surfacing as a generic audio error rather than a 404.
 - **Resume cursor in `localStorage`**, not IndexedDB yet (M1.5 partial).
