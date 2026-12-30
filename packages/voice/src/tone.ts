@@ -107,6 +107,11 @@ function quantile(sorted: number[], p: number): number {
   return sorted[lower]! + (sorted[upper]! - sorted[lower]!) * (position - lower);
 }
 
+/** Concatenate voiced samples from several takes into one calibration set. */
+export function combineVoicedSamples(takes: VoicedSample[][]): VoicedSample[] {
+  return takes.flat();
+}
+
 /**
  * Comfortable pitch range from a calibration recording: low and high percentiles
  * of the voiced frames, in semitones. Returns null when too little was voiced.

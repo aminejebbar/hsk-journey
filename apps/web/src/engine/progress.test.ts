@@ -68,7 +68,33 @@ describe("progress cursor", () => {
     clearCursor();
     expect(loadCursor(lesson)).toEqual(firstCursor(lesson));
 
-    globalThis.localStorage.setItem("hsk-journey:progress:v1", "{not json");
+    globalThis.localStorage.setItem("hsk-journey:progress:v2", "{not json");
     expect(loadCursor(lesson)).toEqual(firstCursor(lesson));
+  });
+
+  it("ignores a 1.3 cursor saved under the old v1 key so scene 1.2 can be tested", () => {
+    globalThis.localStorage.setItem(
+      "hsk-journey:progress:v1",
+      JSON.stringify({ lessonId: "hsk1-l01", sceneId: "1.3", stepIndex: 2 }),
+    );
+    expect(loadCursor(lesson)).toEqual({ lessonId: "hsk1-l01", sceneId: "1.3", stepIndex: 0 });
+    // With the real lesson (first scene 1.2), a v1 cursor starts at 1.2 instead.
+    const withCalibration = LessonSchema.parse({
+      ...lesson,
+      scenes: [
+        {
+          id: "1.2",
+          background: "arrivals_hall",
+          steps: [{ type: "calibrate", prompts: ["Say aaa normally"] }],
+          next: "1.3",
+        },
+        ...lesson.scenes,
+      ],
+    });
+    expect(loadCursor(withCalibration)).toEqual({
+      lessonId: "hsk1-l01",
+      sceneId: "1.2",
+      stepIndex: 0,
+    });
   });
 });

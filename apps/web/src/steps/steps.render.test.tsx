@@ -12,13 +12,13 @@ const noop = () => {};
 const text = (html: string) => html.replace(/<!-- -->/g, "");
 
 describe("scene and step components render", () => {
-  it("renders the scene engine on the first step of scene 1.3 from the lesson JSON", () => {
+  it("renders the scene engine on the first step of scene 1.2 (calibration) from the lesson JSON", () => {
     const html = text(renderToString(<SceneEngine lesson={lesson} />));
-    expect(html).toContain("Scene 1.3");
+    expect(html).toContain("Scene 1.2");
     expect(html).toContain("Tuántuan");
-    expect(html).toContain("High and flat, like that beep.");
+    expect(html).toContain("Say aaa normally, then a bit higher, then a bit lower.");
     expect(html).toContain("Continue");
-    expect(html).toContain("security_gate");
+    expect(html).toContain("Restart lesson");
   });
 
   it("renders the say step with its continue label", () => {
@@ -83,18 +83,38 @@ describe("scene and step components render", () => {
     expect(html).toContain("Hold the note.");
   });
 
-  it("renders the calibrate step with the privacy sentence before any prompt", () => {
+  it("renders the calibrate step with all three prompts, the privacy sentence, a take counter and Skip", () => {
     const html = text(
       renderToString(
         <CalibrateStep
-          step={{ type: "calibrate", prompts: ["Say aaa."] }}
+          step={{
+            type: "calibrate",
+            prompts: ["Say aaa normally", "then a bit higher", "then a bit lower"],
+          }}
           lesson={lesson}
           onDone={noop}
         />,
       ),
     );
-    expect(html).toContain("Say aaa.");
+    expect(html).toContain("Say aaa normally");
+    expect(html).toContain("then a bit higher");
+    expect(html).toContain("then a bit lower");
     expect(html).toContain("Your voice is analysed on your device and never sent.");
+    expect(html).toContain("Take 1 of 3");
+    expect(html).toContain("Start calibration");
     expect(html).toContain("Skip");
+  });
+
+  it("renders the calibrate step with the scene 1.2 prompts from the lesson JSON", () => {
+    const scene = lesson.scenes.find((candidate) => candidate.id === "1.2");
+    const calibrate = scene?.steps.find((candidate) => candidate.type === "calibrate");
+    expect(calibrate).toBeDefined();
+    const html = text(
+      renderToString(<CalibrateStep step={calibrate!} lesson={lesson} onDone={noop} />),
+    );
+    expect(html).toContain("Say aaa normally");
+    expect(html).toContain("then a bit higher");
+    expect(html).toContain("then a bit lower");
+    expect(html).toContain("Take 1 of 3");
   });
 });

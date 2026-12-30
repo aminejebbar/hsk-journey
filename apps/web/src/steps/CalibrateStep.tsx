@@ -2,24 +2,32 @@ import { useEffect, useRef, useState } from "react";
 import type { CalibrateStep as CalibrateStepData } from "@hsk-journey/shared";
 import {
   calibrateRange,
+  combineVoicedSamples,
   extractPitchFrames,
   VOICE_CONFIG,
   voicedSamples,
+  type VoicedSample,
 } from "@hsk-journey/voice";
-import { savePitchRange } from "../audio/calibration";
+import { clearPitchRange, savePitchRange } from "../audio/calibration";
 import { MicrophoneError, recordPitch } from "../audio/capture";
 import type { StepProps } from "./types";
 
-const DEFAULT_PROMPTS = ["Say aaa normally, then a bit higher, then a bit lower."];
+const DEFAULT_PROMPTS = ["Say aaa normally", "then a bit higher", "then a bit lower"];
+
+type Status = "idle" | "recording" | "error" | "done";
 
 /**
- * Records the comfortable pitch range once. Privacy sentence is shown before the
- * permission prompt. Skipping (No mic) is always possible.
+ * Records the comfortable pitch range in one short take per prompt (normally
+ * three: normal, higher, lower). The privacy sentence is shown before the
+ * permission prompt. A silent or failed take can be retried and never blocks.
+ * Skip is always available and leaves the contour-only check (no range saved).
  */
 export function CalibrateStep({ step, onDone }: StepProps<CalibrateStepData>) {
   const prompts = step.prompts.length > 0 ? step.prompts : DEFAULT_PROMPTS;
-  const [status, setStatus] = useState<"idle" | "recording" | "done" | "error">("idle");
+  const [takeIndex, setTakeIndex] = useState(0);
+  const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState<string | null>(null);
+  const collectedRef = useRef<VoicedSample[]>([]);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -29,16 +37,37 @@ export function CalibrateStep({ step, onDone }: StepProps<CalibrateStepData>) {
     };
   }, []);
 
-  async function handleCalibrate() {
-    if (status === "recording") return;
+  const recording = status === "recording";
+  const safeIndex = Math.min(takeIndex, prompts.length - 1);
+  const currentPrompt = prompts[safeIndex] ?? "";
+
+  async function handleTake() {
+    if (recording || status === "done") return;
     setStatus("recording");
     setMessage(null);
     try {
-      const recording = await recordPitch(VOICE_CONFIG.captureMs);
+      const take = await recordPitch(VOICE_CONFIG.captureMs);
       if (!mounted.current) return;
-      const frames = extractPitchFrames(recording.samples, recording.sampleRate);
-      const range = calibrateRange(voicedSamples(frames));
+      const frames = extractPitchFrames(take.samples, take.sampleRate);
+      const voiced = voicedSamples(frames);
+      if (voiced.length < VOICE_CONFIG.minVoicedFrames) {
+        // Silent or too short: keep the same prompt and let the player retry or skip.
+        setStatus("error");
+        setMessage("I could not hear enough voice. Try again, or skip.");
+        return;
+      }
+      const collected = combineVoicedSamples([collectedRef.current, voiced]);
+      collectedRef.current = collected;
+      const next = takeIndex + 1;
+      if (next < prompts.length) {
+        setTakeIndex(next);
+        setStatus("idle");
+        return;
+      }
+      const range = calibrateRange(collected);
       if (!range) {
+        collectedRef.current = [];
+        setTakeIndex(0);
         setStatus("error");
         setMessage("I could not hear enough voice. Try again, or skip.");
         return;
@@ -53,16 +82,32 @@ export function CalibrateStep({ step, onDone }: StepProps<CalibrateStepData>) {
     }
   }
 
+  function handleSkip() {
+    // Skipped calibration means contour-only checks: drop any previously saved range.
+    clearPitchRange();
+    onDone();
+  }
+
   return (
     <div className="card step-card">
       <p className="step-text">Your voice</p>
-      <ul style={{ margin: 0, paddingLeft: "var(--space-5)" }}>
-        {prompts.map((prompt) => (
-          <li key={prompt}>{prompt}</li>
+      <ol style={{ margin: 0, paddingLeft: "var(--space-5)" }}>
+        {prompts.map((prompt, index) => (
+          <li
+            key={prompt}
+            aria-current={status !== "done" && index === safeIndex ? "step" : undefined}
+          >
+            {prompt}
+          </li>
         ))}
-      </ul>
+      </ol>
       <p className="muted">Your voice is analysed on your device and never sent.</p>
-      {status === "recording" ? <p role="status">Listening…</p> : null}
+      {status === "done" ? null : (
+        <p className="muted" role="status">
+          Take {safeIndex + 1} of {prompts.length}: {currentPrompt}
+        </p>
+      )}
+      {recording ? <p role="status">Listening…</p> : null}
       {message ? (
         <p role="status" className="feedback">
           {message}
@@ -77,13 +122,13 @@ export function CalibrateStep({ step, onDone }: StepProps<CalibrateStepData>) {
           <button
             type="button"
             className="button button-primary"
-            onClick={() => void handleCalibrate()}
-            disabled={status === "recording"}
+            onClick={() => void handleTake()}
+            disabled={recording}
           >
-            {status === "error" ? "Try again" : "Start calibration"}
+            {status === "error" ? "Try again" : takeIndex === 0 ? "Start calibration" : "Record"}
           </button>
         )}
-        <button type="button" className="button" onClick={() => onDone()}>
+        <button type="button" className="button" onClick={handleSkip}>
           Skip
         </button>
       </div>

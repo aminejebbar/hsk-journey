@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { extractPitchFrames, rms } from "./pitch.ts";
-import { voicedSamples } from "./tone.ts";
+import { classifyTone, hzToSemitone, voicedSamples } from "./tone.ts";
 
 const SAMPLE_RATE = 48_000;
 
@@ -40,5 +40,21 @@ describe("extractPitchFrames", () => {
 
   it("returns nothing for recordings shorter than one window", () => {
     expect(extractPitchFrames(new Float32Array(512), SAMPLE_RATE)).toEqual([]);
+  });
+
+  it("rejects a low flat 100 Hz hum as tone 1 once a calibrated range is known", () => {
+    const hum = voicedSamples(extractPitchFrames(sine(100, 1), SAMPLE_RATE));
+    expect(hum.length).toBeGreaterThan(15);
+
+    // With a calibrated comfortable range (say 150-300 Hz), 100 Hz sits below it.
+    const range = { low: hzToSemitone(150), high: hzToSemitone(300) };
+    const result = classifyTone(hum, 1, { range });
+    expect(result.verdict).toBe("adjust");
+    expect(result.reason).toBe("too_low");
+  });
+
+  it("still passes the same hum when no calibrated range exists (contour-only, documented limitation)", () => {
+    const hum = voicedSamples(extractPitchFrames(sine(100, 1), SAMPLE_RATE));
+    expect(classifyTone(hum, 1).verdict).toBe("pass");
   });
 });

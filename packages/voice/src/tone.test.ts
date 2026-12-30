@@ -3,6 +3,7 @@ import { VOICE_CONFIG, type VoiceConfig } from "./config.ts";
 import {
   calibrateRange,
   classifyTone,
+  combineVoicedSamples,
   hzToSemitone,
   positionInRange,
   voicedSamples,
@@ -104,6 +105,19 @@ describe("classifyTone (tone 1)", () => {
 describe("calibrateRange and positionInRange", () => {
   it("returns null when too little was voiced", () => {
     expect(calibrateRange(flat(8, 3))).toBeNull();
+  });
+
+  it("calibrates across three takes (normal, higher, lower) combined", () => {
+    const normal = flat(7, 15);
+    const higher = flat(12, 15);
+    const lower = flat(4, 15);
+    const combined = combineVoicedSamples([normal, higher, lower]);
+    expect(combined).toHaveLength(45);
+    const range = calibrateRange(combined);
+    expect(range).not.toBeNull();
+    expect(range!.low).toBe(4);
+    expect(range!.high).toBe(12);
+    expect(positionInRange(7, range!)).toBeCloseTo((7 - 4) / 8, 6);
   });
 
   it("takes low and high percentiles of the voiced pitch", () => {

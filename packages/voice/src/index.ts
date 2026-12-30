@@ -3,6 +3,7 @@ export { extractPitchFrames, rms, type PitchFrame } from "./pitch.ts";
 export {
   calibrateRange,
   classifyTone,
+  combineVoicedSamples,
   hzToSemitone,
   positionInRange,
   summarizeContour,

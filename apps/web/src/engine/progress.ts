@@ -7,7 +7,9 @@ export interface Cursor {
   stepIndex: number;
 }
 
-const STORAGE_KEY = "hsk-journey:progress:v1";
+// v2: scene 1.2 (calibration) was added before 1.3, so cursors saved under v1
+// (which always pointed at 1.3) are ignored and the player starts at scene 1.2.
+const STORAGE_KEY = "hsk-journey:progress:v2";
 
 function storage(): Storage | null {
   try {

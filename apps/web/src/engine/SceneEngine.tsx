@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Lesson } from "@hsk-journey/shared";
+import { clearPitchRange } from "../audio/calibration";
 import { StepView, type StepOutcome } from "../steps/StepView";
 import { appendEventSafe, makeProgressEvent } from "../storage/events";
 import { SceneBackdrop } from "./SceneBackdrop";
@@ -53,8 +54,10 @@ export function SceneEngine({ lesson }: SceneEngineProps) {
     [cursor, lesson, scene],
   );
 
-  const restart = useCallback(() => {
+  /** Restart the whole lesson from the first scene and forget the calibrated range, so calibration can be redone. */
+  const restartLesson = useCallback(() => {
     clearCursor();
+    clearPitchRange();
     setEffect(null);
     setCursor(firstCursor(lesson));
   }, [lesson]);
@@ -63,7 +66,12 @@ export function SceneEngine({ lesson }: SceneEngineProps) {
     <section className="scene" data-scene={scene.id} data-background={scene.background}>
       <SceneBackdrop background={scene.background} effect={effect} />
       <div className="scene-content">
-        <p className="scene-label">Scene {scene.id}</p>
+        <div className="scene-header">
+          <p className="scene-label">Scene {scene.id}</p>
+          <button type="button" className="button button-small" onClick={restartLesson}>
+            Restart lesson
+          </button>
+        </div>
         {step ? (
           <StepView
             key={`${scene.id}:${cursor.stepIndex}`}
@@ -80,8 +88,8 @@ export function SceneEngine({ lesson }: SceneEngineProps) {
                 : "You reached the end of this scene."}
             </p>
             <div className="button-row">
-              <button type="button" className="button" onClick={restart}>
-                Restart scene
+              <button type="button" className="button" onClick={restartLesson}>
+                Restart lesson
               </button>
             </div>
           </div>
