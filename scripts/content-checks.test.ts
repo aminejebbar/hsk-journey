@@ -111,3 +111,147 @@ describe("checkLesson", () => {
     expect(checkLesson(lesson, null)).toContain("chapter audio manifest is missing");
   });
 });
+
+describe("review exercises and listen feedback coverage", () => {
+  const extendedManifest: Manifest = {
+    chapter: 1,
+    files: [
+      ...manifest.files,
+      {
+        id: "a2",
+        lessons: [1],
+        source: "data.gov.tw 5961",
+        url: "https://example.test/a2.m4a",
+        file: "a2.m4a",
+        reviewed: false,
+      },
+    ],
+  };
+
+  const reviewLesson = LessonSchema.parse({
+    lesson_id: "hsk1-l01",
+    version: 1,
+    items: [{ id: "a1", kind: "syllable", pinyin: "ā", spoken: "ā", tone: 1, audio: "a1" }],
+    scenes: [
+      {
+        id: "1.14",
+        background: "exit",
+        steps: [
+          {
+            type: "review",
+            min: 4,
+            max: 8,
+            exercises: [
+              { type: "trace", shape: "flat", audio: ["a2"] },
+              { type: "speak", item: "a1", mode: "tone" },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+
+  it("collects the audio ids used inside review exercises", () => {
+    expect(audioIdsUsedByLesson(reviewLesson)).toEqual(["a1", "a2"]);
+  });
+
+  it("reports a review exercise that uses unknown audio or an unknown item", () => {
+    const broken = LessonSchema.parse({
+      ...reviewLesson,
+      scenes: [
+        {
+          id: "1.14",
+          background: "exit",
+          steps: [
+            {
+              type: "review",
+              exercises: [
+                { type: "trace", shape: "flat", audio: ["zz9"] },
+                { type: "speak", item: "nope", mode: "tone" },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    const issues = checkLesson(broken, manifest);
+    expect(issues).toContain('audio id "zz9" is not listed in the chapter audio manifest');
+    expect(issues.some((issue) => issue.includes('exercise 2 (speak): unknown item "nope"'))).toBe(
+      true,
+    );
+  });
+
+  const listenLesson = (feedback: unknown) =>
+    LessonSchema.parse({
+      lesson_id: "hsk1-l01",
+      version: 1,
+      items: [{ id: "a1", kind: "syllable", pinyin: "ā", spoken: "ā", tone: 1, audio: "a1" }],
+      scenes: [
+        {
+          id: "1.10",
+          background: "baggage_carousel",
+          steps: [
+            {
+              type: "listen_choose",
+              prompt_audio: ["a1", "a2"],
+              choices: [
+                { id: "a1", label: "Tone 1" },
+                { id: "a2", label: "Tone 2" },
+              ],
+              feedback,
+            },
+          ],
+        },
+      ],
+    });
+
+  it("accepts a listen_choose whose every answer is explained", () => {
+    const complete = listenLesson({
+      right: { a1: "Yes — ā.", a2: "Yes — á." },
+      wrong: [
+        { heard: "a1", chose: "a2", text: "You chose tone 2." },
+        { heard: "a2", chose: "a1", text: "You chose tone 1." },
+      ],
+    });
+    expect(checkLesson(complete, extendedManifest)).toEqual([]);
+  });
+
+  it("reports a missing right message and a missing wrong-answer row", () => {
+    const incomplete = listenLesson({
+      right: { a1: "Yes — ā." },
+      wrong: [{ heard: "a1", chose: "a2", text: "You chose tone 2." }],
+    });
+    const issues = checkLesson(incomplete, extendedManifest);
+    expect(issues.some((issue) => issue.includes('no right-answer feedback for "a2"'))).toBe(true);
+    expect(
+      issues.some((issue) =>
+        issue.includes('no wrong-answer feedback for heard "a2" and chose "a1"'),
+      ),
+    ).toBe(true);
+  });
+
+  it("reports a choice without a mark-free label when colours are hidden", () => {
+    const hidden = LessonSchema.parse({
+      lesson_id: "hsk1-l01",
+      version: 1,
+      items: [{ id: "a1", kind: "syllable", pinyin: "ā", spoken: "ā", tone: 1, audio: "a1" }],
+      scenes: [
+        {
+          id: "1.11",
+          background: "baggage_carousel",
+          steps: [
+            {
+              type: "listen_choose",
+              prompt_audio: ["a1"],
+              choices: [{ id: "a1" }, { id: "a2" }],
+              colours: "after_answer",
+            },
+          ],
+        },
+      ],
+    });
+    const issues = checkLesson(hidden, extendedManifest);
+    expect(issues.some((issue) => issue.includes('choice "a1" needs a label'))).toBe(true);
+    expect(issues.some((issue) => issue.includes('choice "a2" needs a label'))).toBe(true);
+  });
+});

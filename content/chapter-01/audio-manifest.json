@@ -122,6 +122,56 @@
    "reviewed": false
   },
   {
+   "id": "ma1",
+   "lessons": [
+    1
+   ],
+   "source": "data.gov.tw 5961",
+   "url": "https://raw.githubusercontent.com/carr-engineering/shenzhen-mandarin-audio/d8e61157fff01222a4752fec1301d1ee3d48d01d/mandarin_syllables_voice1_aac_48k/ma1.m4a",
+   "file": "ma1.m4a",
+   "reviewed": false
+  },
+  {
+   "id": "ma2",
+   "lessons": [
+    1
+   ],
+   "source": "data.gov.tw 5961",
+   "url": "https://raw.githubusercontent.com/carr-engineering/shenzhen-mandarin-audio/d8e61157fff01222a4752fec1301d1ee3d48d01d/mandarin_syllables_voice1_aac_48k/ma2.m4a",
+   "file": "ma2.m4a",
+   "reviewed": false
+  },
+  {
+   "id": "ma3",
+   "lessons": [
+    1
+   ],
+   "source": "data.gov.tw 5961",
+   "url": "https://raw.githubusercontent.com/carr-engineering/shenzhen-mandarin-audio/d8e61157fff01222a4752fec1301d1ee3d48d01d/mandarin_syllables_voice1_aac_48k/ma3.m4a",
+   "file": "ma3.m4a",
+   "reviewed": false
+  },
+  {
+   "id": "ma4",
+   "lessons": [
+    1
+   ],
+   "source": "data.gov.tw 5961",
+   "url": "https://raw.githubusercontent.com/carr-engineering/shenzhen-mandarin-audio/d8e61157fff01222a4752fec1301d1ee3d48d01d/mandarin_syllables_voice1_aac_48k/ma4.m4a",
+   "file": "ma4.m4a",
+   "reviewed": false
+  },
+  {
+   "id": "ma5",
+   "lessons": [
+    1
+   ],
+   "source": "data.gov.tw 5961",
+   "url": "https://raw.githubusercontent.com/carr-engineering/shenzhen-mandarin-audio/d8e61157fff01222a4752fec1301d1ee3d48d01d/mandarin_syllables_voice1_aac_48k/ma5.m4a",
+   "file": "ma5.m4a",
+   "reviewed": false
+  },
+  {
    "id": "ma1_ma5",
    "lessons": [
     1

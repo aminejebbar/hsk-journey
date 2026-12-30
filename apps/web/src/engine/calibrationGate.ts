@@ -22,8 +22,10 @@ function firstCalibrationScene(lesson: Lesson): Scene | undefined {
 /**
  * Calibration gate for the scene engine. Scene 1.2 stays in the content; the
  * engine decides whether to show it:
- * - unresolved (first start): the player is on the calibration scene, even if
- *   an old cursor points further;
+ * - unresolved (first start): the player may start on scenes before the
+ *   calibration scene (scene 1.1 arrival) and reaches calibration naturally;
+ *   a cursor on the calibration scene stays, and an old cursor that points
+ *   past calibration is pulled back to it;
  * - resolved (completed or skipped): calibration scenes are skipped, so scene
  *   1.2 is never shown again, including after "Restart lesson".
  */
@@ -38,6 +40,10 @@ export function applyCalibrationGate(
     if (current && isCalibrationScene(current)) return cursor;
     const calibration = firstCalibrationScene(lesson);
     if (!calibration) return cursor;
+    const calibrationIndex = lesson.scenes.indexOf(calibration);
+    const currentIndex = current ? lesson.scenes.indexOf(current) : -1;
+    // Scenes before calibration (scene 1.1) play first; the lesson reaches 1.2 in order.
+    if (currentIndex >= 0 && currentIndex < calibrationIndex) return cursor;
     return { lessonId: cursor.lessonId, sceneId: calibration.id, stepIndex: 0 };
   }
 

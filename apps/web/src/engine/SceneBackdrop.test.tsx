@@ -28,8 +28,9 @@ describe("SceneBackdrop security gate", () => {
     }
   });
 
-  it("renders a plain backdrop for other backgrounds", () => {
+  it("renders nothing for backgrounds without art, so no empty box takes space", () => {
     const html = renderToString(<SceneBackdrop background="arrivals_hall" phase="waiting" />);
     expect(html).not.toContain("gate-arm");
+    expect(html).not.toContain("backdrop");
   });
 });

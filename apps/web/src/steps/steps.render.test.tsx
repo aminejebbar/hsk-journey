@@ -41,53 +41,57 @@ afterEach(() => {
 });
 
 describe("scene engine calibration and gate states", () => {
-  it("first start: opens on scene 1.2 (calibration) with the script line, Reset calibration (dev) and Restart lesson", () => {
+  it("first start: opens on scene 1.1 (arrival) with the greeting, Reset calibration (dev) and Restart lesson", () => {
     const html = text(renderToString(<SceneEngine lesson={lesson} />));
-    expect(html).toContain("Scene 1.2");
+    expect(html).toContain("Scene 1.1");
     expect(html).toContain("Tuántuan");
-    expect(html).toContain("Say aaa normally, then a bit higher, then a bit lower.");
+    expect(html).toContain("你好! Nǐ hǎo! That means hello.");
     expect(html).toContain("Continue");
     expect(html).toContain("Restart lesson");
     expect(html).toContain("Reset calibration");
+    expect(html).not.toContain("Scene 1.2");
   });
 
-  it("completed calibration: opens straight on scene 1.3 with the gate arriving, never 1.2", () => {
+  it("completed calibration: a cursor on scene 1.2 skips it and opens scene 1.3", () => {
     completeCalibration({ low: 4, high: 12 });
+    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.2", stepIndex: 0 });
     const html = text(renderToString(<SceneEngine lesson={lesson} />));
     expect(html).toContain("Scene 1.3");
-    expect(html).toContain("High and flat, like that beep.");
+    expect(html).toContain("Pinyin writes Mandarin sounds with Latin letters.");
+    expect(html).not.toContain("Scene 1.2");
+  });
+
+  it("skipped calibration: a cursor on scene 1.2 also moves on to scene 1.3", () => {
+    skipCalibration();
+    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.2", stepIndex: 0 });
+    const html = text(renderToString(<SceneEngine lesson={lesson} />));
+    expect(html).toContain("Scene 1.3");
+    expect(html).not.toContain("Scene 1.2");
+  });
+
+  it("completed calibration: scene 1.4 opens on the gate with the barrier closed and the car arriving", () => {
+    completeCalibration({ low: 4, high: 12 });
+    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.4", stepIndex: 0 });
+    const html = text(renderToString(<SceneEngine lesson={lesson} />));
+    expect(html).toContain("Scene 1.4");
+    expect(html).toContain("Tone 1 is high and flat.");
     expect(html).toContain('data-phase="arriving"');
     expect(html).toContain('data-open="false"');
-    expect(html).not.toContain("Scene 1.2");
   });
 
-  it("skipped calibration: also opens straight on scene 1.3, never 1.2", () => {
-    skipCalibration();
-    const html = text(renderToString(<SceneEngine lesson={lesson} />));
-    expect(html).toContain("Scene 1.3");
-    expect(html).not.toContain("Scene 1.2");
-  });
-
-  it("a stale scene 1.2 cursor is skipped once calibration is resolved", () => {
-    skipCalibration();
-    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.2", stepIndex: 1 });
-    const html = text(renderToString(<SceneEngine lesson={lesson} />));
-    expect(html).toContain("Scene 1.3");
-    expect(html).not.toContain("Scene 1.2");
-  });
-
-  it("an unresolved calibration pulls an old scene 1.3 cursor back to scene 1.2 (first start)", () => {
-    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.3", stepIndex: 1 });
+  it("an unresolved calibration pulls an old cursor past calibration back to scene 1.2", () => {
+    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.4", stepIndex: 0 });
     const html = text(renderToString(<SceneEngine lesson={lesson} />));
     expect(html).toContain("Scene 1.2");
-    expect(html).not.toContain("Scene 1.3");
+    expect(html).toContain("Every voice is different.");
+    expect(html).not.toContain("Scene 1.4");
   });
 
-  it("reload mid-scene: scene 1.3 resumes on the saved step with the barrier closed and the car arriving", () => {
+  it("reload mid-scene: scene 1.4 resumes on the saved trace step with the barrier closed and the car arriving", () => {
     skipCalibration();
-    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.3", stepIndex: 1 });
+    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.4", stepIndex: 4 });
     const html = text(renderToString(<SceneEngine lesson={lesson} />));
-    expect(html).toContain("Scene 1.3");
+    expect(html).toContain("Scene 1.4");
     expect(html).toContain("trace-pad");
     expect(html).toContain('data-phase="arriving"');
     expect(html).toContain('data-open="false"');
@@ -95,9 +99,9 @@ describe("scene engine calibration and gate states", () => {
 
   it("reload after the scene finished: gate is open, car gone and the complete card is shown", () => {
     skipCalibration();
-    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.3", stepIndex: 3, effect: "open_gate" });
+    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.4", stepIndex: 5, effect: "open_gate" });
     const html = text(renderToString(<SceneEngine lesson={lesson} />));
-    expect(html).toContain("Scene 1.3 complete");
+    expect(html).toContain("Scene 1.4 complete");
     expect(html).toContain("The security gate opens. Next stop: tone 2.");
     expect(html).toContain('data-phase="departed"');
     expect(html).toContain('data-open="true"');
@@ -108,6 +112,34 @@ describe("scene engine calibration and gate states", () => {
     const html = text(renderToString(<SceneEngine lesson={lesson} />));
     expect(html).not.toContain("Reset calibration");
     expect(html).toContain("Restart lesson");
+  });
+
+  it("every step of the lesson renders its own component, with no fallback card", () => {
+    for (const scene of lesson.scenes) {
+      if (scene.id === "1.2") continue;
+      skipCalibration();
+      for (let index = 0; index < scene.steps.length; index++) {
+        saveCursor({ lessonId: "hsk1-l01", sceneId: scene.id, stepIndex: index });
+        const html = text(renderToString(<SceneEngine lesson={lesson} />));
+        const label = `scene ${scene.id} step ${index + 1} (${scene.steps[index]?.type})`;
+        expect(html, label).not.toContain("not part of this slice yet");
+        expect(html, label).not.toContain("is missing from the lesson");
+        expect(html, label).not.toContain("has no sound yet");
+        expect(html, label).not.toContain("has no exercises yet");
+        expect(html, label).toContain(`Scene ${scene.id}`);
+      }
+    }
+  });
+
+  it("scene 1.2 renders its say, calibrate and recap steps while calibration is unresolved", () => {
+    const calibrationScene = lesson.scenes.find((scene) => scene.id === "1.2");
+    expect(calibrationScene).toBeDefined();
+    for (let index = 0; index < (calibrationScene?.steps.length ?? 0); index++) {
+      saveCursor({ lessonId: "hsk1-l01", sceneId: "1.2", stepIndex: index });
+      const html = text(renderToString(<SceneEngine lesson={lesson} />));
+      expect(html).toContain("Scene 1.2");
+      expect(html).not.toContain("not part of this slice yet");
+    }
   });
 });
 
@@ -294,15 +326,15 @@ describe("speak attempt survives a reload (PR #53 review bug A)", () => {
 
   it("scene engine reload between the speak verdict and Continue shows the verdict, not a fresh attempt", () => {
     skipCalibration();
-    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.3", stepIndex: 2 });
+    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.4", stepIndex: 2 });
     saveSpeakAttempt({
-      stepKey,
+      stepKey: "hsk1-l01:1.4:2",
       phase: "passed",
       triesUsed: 0,
       message: "High and flat: that is tone 1.",
     });
     const html = text(renderToString(<SceneEngine lesson={lesson} />));
-    expect(html).toContain("Scene 1.3");
+    expect(html).toContain("Scene 1.4");
     expect(html).toContain("High and flat: that is tone 1.");
     expect(html).toContain("Continue");
     expect(html).not.toContain(">Say it<");

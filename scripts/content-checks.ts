@@ -1,4 +1,4 @@
-import type { Lesson, Step } from "../packages/shared/src/index.ts";
+import type { Lesson, ListenChooseStep, Step } from "../packages/shared/src/index.ts";
 
 export interface ManifestFile {
   id: string;
@@ -60,8 +60,47 @@ function collectStepAudio(step: Step, add: (id: string) => void): void {
     case "build":
       step.targets.forEach(add);
       break;
+    case "review":
+      step.exercises?.forEach((exercise) => collectStepAudio(exercise, add));
+      break;
     default:
       break;
+  }
+}
+
+/**
+ * A listening exercise must explain every answer: one right message per prompt
+ * and one wrong message for every (heard, chose) pair. With hidden marks
+ * (`after_answer` or `never`) every choice needs a mark-free label to show.
+ */
+function checkListenChoose(step: ListenChooseStep, where: string, issues: string[]): void {
+  if (step.colours === "after_answer" || step.colours === "never") {
+    for (const choice of step.choices) {
+      if (!choice.label) {
+        issues.push(
+          `${where}: choice "${choice.id}" needs a label when colours is "${step.colours}"`,
+        );
+      }
+    }
+  }
+  if (!step.feedback) return;
+  const prompts =
+    typeof step.prompt_audio === "string" ? [step.prompt_audio] : [...new Set(step.prompt_audio)];
+  for (const prompt of prompts) {
+    if (!step.feedback.right[prompt]) {
+      issues.push(`${where}: no right-answer feedback for "${prompt}"`);
+    }
+    for (const choice of step.choices) {
+      if (choice.id === prompt) continue;
+      const covered = step.feedback.wrong.some(
+        (row) => row.heard === prompt && row.chose === choice.id,
+      );
+      if (!covered) {
+        issues.push(
+          `${where}: no wrong-answer feedback for heard "${prompt}" and chose "${choice.id}"`,
+        );
+      }
+    }
   }
 }
 
@@ -104,6 +143,20 @@ export function checkLesson(lesson: Lesson, manifest: Manifest | null): string[]
         for (const item of step.items) {
           if (!itemIds.has(item)) issues.push(`${where}: unknown item "${item}"`);
         }
+      }
+      if (step.type === "listen_choose") {
+        checkListenChoose(step, where, issues);
+      }
+      if (step.type === "review") {
+        step.exercises?.forEach((exercise, exerciseIndex) => {
+          const innerWhere = `${where} exercise ${exerciseIndex + 1} (${exercise.type})`;
+          if (exercise.type === "speak" && !itemIds.has(exercise.item)) {
+            issues.push(`${innerWhere}: unknown item "${exercise.item}"`);
+          }
+          if (exercise.type === "listen_choose") {
+            checkListenChoose(exercise, innerWhere, issues);
+          }
+        });
       }
     });
   }
