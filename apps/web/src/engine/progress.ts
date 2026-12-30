@@ -1,4 +1,5 @@
 import type { Lesson } from "@hsk-journey/shared";
+import { getItem, removeItem, setItem } from "../storage/persist";
 
 export interface Cursor {
   lessonId: string;
@@ -11,15 +12,8 @@ export interface Cursor {
 
 // v2: scene 1.2 (calibration) was added before 1.3, so cursors saved under v1
 // (which always pointed at 1.3) are ignored and the player starts at scene 1.2.
+// Stored in IndexedDB (kv store) through the persistence facade.
 const STORAGE_KEY = "hsk-journey:progress:v2";
-
-function storage(): Storage | null {
-  try {
-    return typeof localStorage === "undefined" ? null : localStorage;
-  } catch {
-    return null;
-  }
-}
 
 export function firstCursor(lesson: Lesson): Cursor {
   const firstScene = lesson.scenes[0];
@@ -30,7 +24,7 @@ export function firstCursor(lesson: Lesson): Cursor {
 /** Resume where the player stopped, if the stored cursor still matches this lesson. */
 export function loadCursor(lesson: Lesson): Cursor {
   const fallback = firstCursor(lesson);
-  const raw = storage()?.getItem(STORAGE_KEY);
+  const raw = getItem(STORAGE_KEY);
   if (!raw) return fallback;
   try {
     const parsed = JSON.parse(raw) as Partial<Cursor>;
@@ -49,7 +43,7 @@ export function loadCursor(lesson: Lesson): Cursor {
 
 export function saveCursor(cursor: Cursor): void {
   try {
-    storage()?.setItem(STORAGE_KEY, JSON.stringify(cursor));
+    setItem(STORAGE_KEY, JSON.stringify(cursor));
   } catch {
     // Storage can be unavailable (private mode, quota); resume is best-effort only.
   }
@@ -57,7 +51,7 @@ export function saveCursor(cursor: Cursor): void {
 
 export function clearCursor(): void {
   try {
-    storage()?.removeItem(STORAGE_KEY);
+    removeItem(STORAGE_KEY);
   } catch {
     // Ignore: nothing to clear.
   }
