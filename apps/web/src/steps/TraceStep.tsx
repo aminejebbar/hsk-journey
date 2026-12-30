@@ -56,14 +56,17 @@ export function TraceStep({ step, lesson, onDone }: StepProps<TraceStepData>) {
     const result = evaluateTrace(points, step.shape, VIEW_WIDTH, VIEW_HEIGHT);
     setFeedback(
       result.ok
-        ? { ok: true, text: "Nice and steady." }
-        : { ok: false, text: step.tip ?? "Try again, following the dashed line." },
+        ? { ok: true, text: step.feedback?.right ?? "Nice and steady." }
+        : {
+            ok: false,
+            text: step.feedback?.wrong ?? step.tip ?? "Try again, following the dashed line.",
+          },
     );
   }
 
   return (
     <div className="card step-card">
-      <p className="step-text">Trace the line while the sound plays.</p>
+      <p className="step-text">{step.instruction ?? "Trace the line while the sound plays."}</p>
       <div className="button-row">
         {step.audio.map((audioId) => {
           const item = lesson.items.find(

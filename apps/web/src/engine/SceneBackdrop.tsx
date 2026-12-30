@@ -89,5 +89,6 @@ export function SceneBackdrop({ background, phase }: SceneBackdropProps) {
       </div>
     );
   }
-  return <div className="backdrop" aria-hidden="true" />;
+  // Backgrounds without dedicated art render nothing: no empty placeholder box.
+  return null;
 }

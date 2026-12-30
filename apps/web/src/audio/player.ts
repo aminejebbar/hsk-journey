@@ -76,8 +76,10 @@ export function playAudio(id: string, options: PlayOptions = {}): void {
     if (current === audio) current = null;
     options.onError?.();
   });
-  void audio.play().catch(() => {
+  void audio.play().catch((error: unknown) => {
     if (current === audio) current = null;
+    // A play interrupted by stopAudio (pause before the sound started) is not a load error.
+    if (error instanceof DOMException && error.name === "AbortError") return;
     options.onError?.();
   });
 }

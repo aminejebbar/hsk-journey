@@ -118,7 +118,11 @@ export function SpeakStep({
 
   return (
     <div className="card step-card">
-      <p className="muted">Say it out loud</p>
+      {step.instruction ? (
+        <p className="step-text">{step.instruction}</p>
+      ) : (
+        <p className="muted">Say it out loud</p>
+      )}
       <p className={`pinyin pinyin-tone-${tone}`}>{item.pinyin}</p>
       {step.hint ? <p className="muted">{step.hint}</p> : null}
       <p className="muted">

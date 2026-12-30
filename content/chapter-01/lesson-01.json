@@ -1,30 +1,1291 @@
 {
   "lesson_id": "hsk1-l01",
-  "version": 1,
+  "version": 2,
   "items": [
-    { "id": "a1", "kind": "syllable", "pinyin": "ā", "spoken": "ā", "tone": 1, "audio": "a1" },
-    { "id": "o1", "kind": "syllable", "pinyin": "ō", "spoken": "ō", "tone": 1, "audio": "o1" },
-    { "id": "e1", "kind": "syllable", "pinyin": "ē", "spoken": "ē", "tone": 1, "audio": "e1" }
+    {
+      "id": "a1",
+      "kind": "syllable",
+      "pinyin": "ā",
+      "spoken": "ā",
+      "tone": 1,
+      "audio": "a1"
+    },
+    {
+      "id": "o1",
+      "kind": "syllable",
+      "pinyin": "ō",
+      "spoken": "ō",
+      "tone": 1,
+      "audio": "o1"
+    },
+    {
+      "id": "e1",
+      "kind": "syllable",
+      "pinyin": "ē",
+      "spoken": "ē",
+      "tone": 1,
+      "audio": "e1"
+    },
+    {
+      "id": "ma1",
+      "kind": "syllable",
+      "pinyin": "mā",
+      "spoken": "mā",
+      "tone": 1,
+      "audio": "ma1"
+    },
+    {
+      "id": "ma2",
+      "kind": "syllable",
+      "pinyin": "má",
+      "spoken": "má",
+      "tone": 2,
+      "audio": "ma2"
+    },
+    {
+      "id": "ma3",
+      "kind": "syllable",
+      "pinyin": "mǎ",
+      "spoken": "mǎ",
+      "tone": 3,
+      "audio": "ma3"
+    },
+    {
+      "id": "ma4",
+      "kind": "syllable",
+      "pinyin": "mà",
+      "spoken": "mà",
+      "tone": 4,
+      "audio": "ma4"
+    },
+    {
+      "id": "ma5",
+      "kind": "syllable",
+      "pinyin": "ma",
+      "spoken": "ma",
+      "tone": 5,
+      "audio": "ma5"
+    },
+    {
+      "id": "ma1_ma5",
+      "kind": "word",
+      "pinyin": "māma",
+      "spoken": "māma",
+      "hanzi": "妈妈",
+      "audio": "ma1_ma5"
+    },
+    {
+      "id": "ba4_ba5",
+      "kind": "word",
+      "pinyin": "bàba",
+      "spoken": "bàba",
+      "hanzi": "爸爸",
+      "audio": "ba4_ba5"
+    }
   ],
   "scenes": [
+    {
+      "id": "1.1",
+      "background": "arrivals_hall",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "你好! Nǐ hǎo! That means hello."
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "I’m Tuántuan, your panda guide."
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "This is your Mandarin course: a story that starts here in Beijing."
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "By the end of this lesson, you will hear the difference between the four tones and say them. You will also say hello, mum and dad in Chinese."
+        }
+      ],
+      "next": "1.2"
+    },
     {
       "id": "1.2",
       "background": "arrivals_hall",
       "steps": [
-        { "type": "say", "speaker": "tuantuan", "text": "Say aaa normally, then a bit higher, then a bit lower." },
-        { "type": "calibrate", "prompts": ["Say aaa normally", "then a bit higher", "then a bit lower"] }
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Every voice is different. Some voices sit higher, some lower. I need to know your comfortable range so I can compare your tones with your own voice, not with mine."
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Your voice is analysed on your device and never sent."
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "You will say ‘aaa’ three times: normally, then a little higher, then a little lower."
+        },
+        {
+          "type": "calibrate",
+          "prompts": [
+            "Say aaa normally",
+            "then a bit higher",
+            "then a bit lower"
+          ]
+        }
       ],
       "next": "1.3"
     },
     {
       "id": "1.3",
-      "background": "security_gate",
+      "background": "arrivals_hall",
       "steps": [
-        { "type": "say", "speaker": "tuantuan", "text": "High and flat, like that beep." },
-        { "type": "trace", "shape": "flat", "audio": ["a1", "o1", "e1"], "tip": "e is said far back in the mouth, lips unrounded." },
-        { "type": "speak", "item": "a1", "mode": "tone", "max_tries": 2, "hint": "Hold the note. Don’t let it drop.", "on_pass": "open_gate" }
+        {
+          "type": "recap",
+          "title": "Block 1 recap",
+          "text": "You met Tuántuan and unlocked the sound. You said 你好, and your voice is ready (or skipped)."
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Pinyin writes Mandarin sounds with Latin letters. Each syllable is one beat of sound, like mā. The little mark above a letter shows the tone."
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "A tone is the shape of your voice across a syllable. In Mandarin, a different tone makes a different word. Listen: mā means mum.",
+          "audio": "ma1"
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Now listen: mǎ means horse. Same letters, different tone, different meaning.",
+          "audio": "ma3"
+        },
+        {
+          "type": "listen_choose",
+          "instruction": "Listen. Tap the meaning you hear.",
+          "prompt_audio": [
+            "ma1",
+            "ma1",
+            "ma1",
+            "ma3",
+            "ma3",
+            "ma3"
+          ],
+          "choices": [
+            {
+              "id": "ma1",
+              "label": "mā — mum"
+            },
+            {
+              "id": "ma3",
+              "label": "mǎ — horse"
+            }
+          ],
+          "colours": "always",
+          "feedback": {
+            "right": {
+              "ma1": "Yes — mā means mum.",
+              "ma3": "Yes — mǎ means horse."
+            },
+            "wrong": [
+              {
+                "heard": "ma1",
+                "chose": "ma3",
+                "text": "You chose mǎ (tone 3, low): horse. This one is mā (tone 1, high and flat): mum. Listen: mā … mǎ."
+              },
+              {
+                "heard": "ma3",
+                "chose": "ma1",
+                "text": "You chose mā (tone 1, high and flat): mum. This one is mǎ (tone 3, low): horse. Listen: mǎ … mā."
+              }
+            ]
+          },
+          "rounds": 6
+        }
       ],
       "next": "1.4"
+    },
+    {
+      "id": "1.4",
+      "background": "security_gate",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Tone 1 is high and flat. Keep your voice high and steady, like a long beep. Tap Play to hear mā.",
+          "audio": "ma1"
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Listen again: mā. High and flat from start to finish.",
+          "audio": "ma1"
+        },
+        {
+          "type": "speak",
+          "item": "ma1",
+          "mode": "tone",
+          "max_tries": 2,
+          "instruction": "Say mā. Keep it high and flat.",
+          "hint": "Hold the note. Don’t let it drop.",
+          "on_pass": "open_gate"
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "A common mistake is starting high and then letting your voice fall, like in English ‘yes’. Keep the pitch level all the way to the end."
+        },
+        {
+          "type": "trace",
+          "shape": "flat",
+          "audio": [
+            "ma1"
+          ],
+          "instruction": "Trace the flat line. Tap mā to hear it while you draw.",
+          "feedback": {
+            "right": "Nice and steady.",
+            "wrong": "Keep the line level, like the voice."
+          }
+        }
+      ],
+      "next": "1.5"
+    },
+    {
+      "id": "1.5",
+      "background": "passport_queue",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Tone 2 rises, like asking ‘Huh?’ in English. Start in the middle of your voice and climb up. Tap Play to hear má.",
+          "audio": "ma2"
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Listen again: má. It starts in the middle and goes up.",
+          "audio": "ma2"
+        },
+        {
+          "type": "speak",
+          "item": "ma2",
+          "mode": "any",
+          "max_tries": 2,
+          "instruction": "Say má. Start in the middle and climb.",
+          "hint": "Start in the middle and climb."
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "A common mistake is starting too high, so there is no room left to rise. Start lower and let your voice climb."
+        },
+        {
+          "type": "listen_choose",
+          "instruction": "Listen. Tap the syllable you hear.",
+          "prompt_audio": [
+            "ma1",
+            "ma1",
+            "ma1",
+            "ma2",
+            "ma2",
+            "ma2"
+          ],
+          "choices": [
+            {
+              "id": "ma1"
+            },
+            {
+              "id": "ma2"
+            }
+          ],
+          "colours": "always",
+          "feedback": {
+            "right": {
+              "ma1": "Yes — mā stays flat: tone 1.",
+              "ma2": "Yes — má rises: tone 2."
+            },
+            "wrong": [
+              {
+                "heard": "ma1",
+                "chose": "ma2",
+                "text": "You chose má (tone 2, rising). This one is mā (tone 1, high and flat). Listen: mā … má."
+              },
+              {
+                "heard": "ma2",
+                "chose": "ma1",
+                "text": "You chose mā (tone 1, high and flat). This one is má (tone 2, rising). Listen: má … mā."
+              }
+            ]
+          },
+          "rounds": 6
+        },
+        {
+          "type": "recap",
+          "title": "Block 2 recap",
+          "text": "Pinyin writes the sounds; the mark shows the tone. You heard and said tone 1, high and flat, and tone 2, rising."
+        }
+      ],
+      "next": "1.6"
+    },
+    {
+      "id": "1.6",
+      "background": "low_barrier",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Tone 3 is low, like ducking under a low barrier. Go down to the bottom of your voice and stay there, then lift a little at the end. Tap Play to hear mǎ.",
+          "audio": "ma3"
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Listen again: mǎ. Low and steady, with a small lift at the end.",
+          "audio": "ma3"
+        },
+        {
+          "type": "speak",
+          "item": "ma3",
+          "mode": "any",
+          "max_tries": 2,
+          "instruction": "Say mǎ. Go low and stay low.",
+          "hint": "Go lower."
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "A common mistake is staying in the middle, so it sounds like a small dip. Go right down to the bottom of your voice."
+        },
+        {
+          "type": "trace",
+          "shape": "dip",
+          "audio": [
+            "ma3"
+          ],
+          "instruction": "Trace the low line. Tap mǎ to hear it while you draw.",
+          "feedback": {
+            "right": "Low and steady.",
+            "wrong": "Go down, stay low, then lift a little at the end."
+          }
+        }
+      ],
+      "next": "1.7"
+    },
+    {
+      "id": "1.7",
+      "background": "passport_control",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Tone 4 falls sharply from high to low, like a stamp coming down. Start high and drop quickly. Tap Play to hear mà.",
+          "audio": "ma4"
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Listen again: mà. High to low, firm and quick.",
+          "audio": "ma4"
+        },
+        {
+          "type": "speak",
+          "item": "ma4",
+          "mode": "any",
+          "max_tries": 2,
+          "instruction": "Say mà. Start high and drop.",
+          "hint": "Start higher and drop."
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "A common mistake is starting too low, so the fall is short and weak. Start high and let your voice drop all the way."
+        },
+        {
+          "type": "listen_choose",
+          "instruction": "Listen. Tap the syllable you hear.",
+          "prompt_audio": [
+            "ma1",
+            "ma1",
+            "ma1",
+            "ma4",
+            "ma4",
+            "ma4"
+          ],
+          "choices": [
+            {
+              "id": "ma1"
+            },
+            {
+              "id": "ma4"
+            }
+          ],
+          "colours": "always",
+          "feedback": {
+            "right": {
+              "ma1": "Yes — mā stays flat: tone 1.",
+              "ma4": "Yes — mà falls: tone 4."
+            },
+            "wrong": [
+              {
+                "heard": "ma1",
+                "chose": "ma4",
+                "text": "You chose mà (tone 4, falling). This one is mā (tone 1, high and flat). Listen: mā … mà."
+              },
+              {
+                "heard": "ma4",
+                "chose": "ma1",
+                "text": "You chose mā (tone 1, high and flat). This one is mà (tone 4, falling). Listen: mà … mā."
+              }
+            ]
+          },
+          "rounds": 6
+        }
+      ],
+      "next": "1.8"
+    },
+    {
+      "id": "1.8",
+      "background": "baggage_hall",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Some syllables are short and light, with no tone mark. We call this the neutral tone. Listen: ma.",
+          "audio": "ma5"
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Listen again: ma. Quick and soft, like a light tap.",
+          "audio": "ma5"
+        },
+        {
+          "type": "speak",
+          "item": "ma5",
+          "mode": "any",
+          "max_tries": 1,
+          "instruction": "Say ma, short and light."
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "A common mistake is giving the neutral tone a full tone, so it sounds long and strong. Keep it short and soft."
+        },
+        {
+          "type": "listen_choose",
+          "instruction": "Listen. Tap the one you hear: a full tone, or the short, light tone?",
+          "prompt_audio": [
+            "ma1",
+            "ma1",
+            "ma1",
+            "ma5",
+            "ma5",
+            "ma5"
+          ],
+          "choices": [
+            {
+              "id": "ma1"
+            },
+            {
+              "id": "ma5"
+            }
+          ],
+          "colours": "always",
+          "feedback": {
+            "right": {
+              "ma1": "Yes — mā is high and flat: tone 1.",
+              "ma5": "Yes — ma is short and light: the neutral tone."
+            },
+            "wrong": [
+              {
+                "heard": "ma1",
+                "chose": "ma5",
+                "text": "You chose ma (neutral, short and light). This one is mā (tone 1, high and flat). Listen: mā … ma."
+              },
+              {
+                "heard": "ma5",
+                "chose": "ma1",
+                "text": "You chose mā (tone 1, high and flat). This one is ma (neutral, short and light). Listen: ma … mā."
+              }
+            ]
+          },
+          "rounds": 6
+        },
+        {
+          "type": "recap",
+          "title": "Block 3 recap",
+          "text": "Tone 3 goes low; tone 4 falls from high to low. The neutral tone is short and light, with no mark."
+        }
+      ],
+      "next": "1.9"
+    },
+    {
+      "id": "1.9",
+      "background": "baggage_carousel",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Tone 2 climbs; tone 3 stays low. Listen for the climb in má, and the low bottom in mǎ."
+        },
+        {
+          "type": "listen_choose",
+          "instruction": "Listen. Tap the syllable you hear.",
+          "prompt_audio": [
+            "ma2",
+            "ma2",
+            "ma2",
+            "ma3",
+            "ma3",
+            "ma3"
+          ],
+          "choices": [
+            {
+              "id": "ma2"
+            },
+            {
+              "id": "ma3"
+            }
+          ],
+          "colours": "always",
+          "feedback": {
+            "right": {
+              "ma2": "Yes — má climbs: tone 2.",
+              "ma3": "Yes — mǎ stays low: tone 3."
+            },
+            "wrong": [
+              {
+                "heard": "ma2",
+                "chose": "ma3",
+                "text": "You chose mǎ (tone 3, low). This one is má (tone 2, rising). Listen: má … mǎ."
+              },
+              {
+                "heard": "ma3",
+                "chose": "ma2",
+                "text": "You chose má (tone 2, rising). This one is mǎ (tone 3, low). Listen: mǎ … má."
+              }
+            ]
+          },
+          "rounds": 6
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Tone 1 stays high and flat; tone 4 drops sharply. Listen for the drop."
+        },
+        {
+          "type": "listen_choose",
+          "instruction": "Listen. Tap the syllable you hear.",
+          "prompt_audio": [
+            "ma1",
+            "ma1",
+            "ma1",
+            "ma4",
+            "ma4",
+            "ma4"
+          ],
+          "choices": [
+            {
+              "id": "ma1"
+            },
+            {
+              "id": "ma4"
+            }
+          ],
+          "colours": "always",
+          "feedback": {
+            "right": {
+              "ma1": "Yes — mā stays flat: tone 1.",
+              "ma4": "Yes — mà drops: tone 4."
+            },
+            "wrong": [
+              {
+                "heard": "ma1",
+                "chose": "ma4",
+                "text": "You chose mà (tone 4, falling). This one is mā (tone 1, high and flat). Listen: mā … mà."
+              },
+              {
+                "heard": "ma4",
+                "chose": "ma1",
+                "text": "You chose mā (tone 1, high and flat). This one is mà (tone 4, falling). Listen: mà … mā."
+              }
+            ]
+          },
+          "rounds": 6
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Tone 1 stays high; tone 3 sits low. High or low — that is the difference."
+        },
+        {
+          "type": "listen_choose",
+          "instruction": "Listen. Tap the syllable you hear.",
+          "prompt_audio": [
+            "ma1",
+            "ma1",
+            "ma1",
+            "ma3",
+            "ma3",
+            "ma3"
+          ],
+          "choices": [
+            {
+              "id": "ma1"
+            },
+            {
+              "id": "ma3"
+            }
+          ],
+          "colours": "always",
+          "feedback": {
+            "right": {
+              "ma1": "Yes — mā stays high: tone 1.",
+              "ma3": "Yes — mǎ sits low: tone 3."
+            },
+            "wrong": [
+              {
+                "heard": "ma1",
+                "chose": "ma3",
+                "text": "You chose mǎ (tone 3, low). This one is mā (tone 1, high and flat). Listen: mā … mǎ."
+              },
+              {
+                "heard": "ma3",
+                "chose": "ma1",
+                "text": "You chose mā (tone 1, high and flat). This one is mǎ (tone 3, low). Listen: mǎ … mā."
+              }
+            ]
+          },
+          "rounds": 6
+        },
+        {
+          "type": "trace",
+          "shape": "rise",
+          "audio": [
+            "ma2"
+          ],
+          "instruction": "Trace the rising line. Tap má to hear it while you draw.",
+          "feedback": {
+            "right": "Nice and steady.",
+            "wrong": "Start in the middle and climb."
+          }
+        },
+        {
+          "type": "trace",
+          "shape": "fall",
+          "audio": [
+            "ma4"
+          ],
+          "instruction": "Trace the falling line. Tap mà to hear it while you draw.",
+          "feedback": {
+            "right": "Firm and steady.",
+            "wrong": "Start high and drop."
+          }
+        },
+        {
+          "type": "speak",
+          "item": "ma3",
+          "mode": "any",
+          "max_tries": 2,
+          "instruction": "Say mǎ. Go low and stay low.",
+          "hint": "Go lower."
+        }
+      ],
+      "next": "1.10"
+    },
+    {
+      "id": "1.10",
+      "background": "baggage_carousel",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "Now all four tones. The marks and colours are there to help you. Tap the suitcase you hear."
+        },
+        {
+          "type": "listen_choose",
+          "instruction": "Listen. Tap the syllable you hear.",
+          "prompt_audio": [
+            "ma1",
+            "ma1",
+            "ma2",
+            "ma2",
+            "ma3",
+            "ma3",
+            "ma4",
+            "ma4"
+          ],
+          "choices": [
+            {
+              "id": "ma1"
+            },
+            {
+              "id": "ma2"
+            },
+            {
+              "id": "ma3"
+            },
+            {
+              "id": "ma4"
+            }
+          ],
+          "colours": "always",
+          "feedback": {
+            "right": {
+              "ma1": "Yes — mā, tone 1: high and flat.",
+              "ma2": "Yes — má, tone 2: rising.",
+              "ma3": "Yes — mǎ, tone 3: low.",
+              "ma4": "Yes — mà, tone 4: falling."
+            },
+            "wrong": [
+              {
+                "heard": "ma1",
+                "chose": "ma2",
+                "text": "You chose má (tone 2, rising). This one is mā (tone 1, high and flat). Listen: mā … má."
+              },
+              {
+                "heard": "ma1",
+                "chose": "ma3",
+                "text": "You chose mǎ (tone 3, low). This one is mā (tone 1, high and flat). Listen: mā … mǎ."
+              },
+              {
+                "heard": "ma1",
+                "chose": "ma4",
+                "text": "You chose mà (tone 4, falling). This one is mā (tone 1, high and flat). Listen: mā … mà."
+              },
+              {
+                "heard": "ma2",
+                "chose": "ma1",
+                "text": "You chose mā (tone 1, high and flat). This one is má (tone 2, rising). Listen: má … mā."
+              },
+              {
+                "heard": "ma2",
+                "chose": "ma3",
+                "text": "You chose mǎ (tone 3, low). This one is má (tone 2, rising). Listen: má … mǎ."
+              },
+              {
+                "heard": "ma2",
+                "chose": "ma4",
+                "text": "You chose mà (tone 4, falling). This one is má (tone 2, rising). Listen: má … mà."
+              },
+              {
+                "heard": "ma3",
+                "chose": "ma1",
+                "text": "You chose mā (tone 1, high and flat). This one is mǎ (tone 3, low). Listen: mǎ … mā."
+              },
+              {
+                "heard": "ma3",
+                "chose": "ma2",
+                "text": "You chose má (tone 2, rising). This one is mǎ (tone 3, low). Listen: mǎ … má."
+              },
+              {
+                "heard": "ma3",
+                "chose": "ma4",
+                "text": "You chose mà (tone 4, falling). This one is mǎ (tone 3, low). Listen: mǎ … mà."
+              },
+              {
+                "heard": "ma4",
+                "chose": "ma1",
+                "text": "You chose mā (tone 1, high and flat). This one is mà (tone 4, falling). Listen: mà … mā."
+              },
+              {
+                "heard": "ma4",
+                "chose": "ma2",
+                "text": "You chose má (tone 2, rising). This one is mà (tone 4, falling). Listen: mà … má."
+              },
+              {
+                "heard": "ma4",
+                "chose": "ma3",
+                "text": "You chose mǎ (tone 3, low). This one is mà (tone 4, falling). Listen: mà … mǎ."
+              }
+            ]
+          },
+          "rounds": 8
+        }
+      ],
+      "next": "1.11"
+    },
+    {
+      "id": "1.11",
+      "background": "baggage_carousel",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "This time there are no marks or colours to help. Listen and choose the tone you hear. After you answer, the mark is revealed."
+        },
+        {
+          "type": "listen_choose",
+          "instruction": "Listen. Tap the tone you hear.",
+          "prompt_audio": [
+            "ma1",
+            "ma1",
+            "ma2",
+            "ma2",
+            "ma3",
+            "ma3",
+            "ma4",
+            "ma4"
+          ],
+          "choices": [
+            {
+              "id": "ma1",
+              "label": "Tone 1 — high and flat"
+            },
+            {
+              "id": "ma2",
+              "label": "Tone 2 — rising"
+            },
+            {
+              "id": "ma3",
+              "label": "Tone 3 — low"
+            },
+            {
+              "id": "ma4",
+              "label": "Tone 4 — falling"
+            }
+          ],
+          "colours": "after_answer",
+          "feedback": {
+            "right": {
+              "ma1": "Yes — mā, tone 1: high and flat.",
+              "ma2": "Yes — má, tone 2: rising.",
+              "ma3": "Yes — mǎ, tone 3: low.",
+              "ma4": "Yes — mà, tone 4: falling."
+            },
+            "wrong": [
+              {
+                "heard": "ma1",
+                "chose": "ma2",
+                "text": "You chose tone 2 (rising). This one is mā, tone 1: high and flat. Listen: mā … má."
+              },
+              {
+                "heard": "ma1",
+                "chose": "ma3",
+                "text": "You chose tone 3 (low). This one is mā, tone 1: high and flat. Listen: mā … mǎ."
+              },
+              {
+                "heard": "ma1",
+                "chose": "ma4",
+                "text": "You chose tone 4 (falling). This one is mā, tone 1: high and flat. Listen: mā … mà."
+              },
+              {
+                "heard": "ma2",
+                "chose": "ma1",
+                "text": "You chose tone 1 (high and flat). This one is má, tone 2: rising. Listen: má … mā."
+              },
+              {
+                "heard": "ma2",
+                "chose": "ma3",
+                "text": "You chose tone 3 (low). This one is má, tone 2: rising. Listen: má … mǎ."
+              },
+              {
+                "heard": "ma2",
+                "chose": "ma4",
+                "text": "You chose tone 4 (falling). This one is má, tone 2: rising. Listen: má … mà."
+              },
+              {
+                "heard": "ma3",
+                "chose": "ma1",
+                "text": "You chose tone 1 (high and flat). This one is mǎ, tone 3: low. Listen: mǎ … mā."
+              },
+              {
+                "heard": "ma3",
+                "chose": "ma2",
+                "text": "You chose tone 2 (rising). This one is mǎ, tone 3: low. Listen: mǎ … má."
+              },
+              {
+                "heard": "ma3",
+                "chose": "ma4",
+                "text": "You chose tone 4 (falling). This one is mǎ, tone 3: low. Listen: mǎ … mà."
+              },
+              {
+                "heard": "ma4",
+                "chose": "ma1",
+                "text": "You chose tone 1 (high and flat). This one is mà, tone 4: falling. Listen: mà … mā."
+              },
+              {
+                "heard": "ma4",
+                "chose": "ma2",
+                "text": "You chose tone 2 (rising). This one is mà, tone 4: falling. Listen: mà … má."
+              },
+              {
+                "heard": "ma4",
+                "chose": "ma3",
+                "text": "You chose tone 3 (low). This one is mà, tone 4: falling. Listen: mà … mǎ."
+              }
+            ]
+          },
+          "rounds": 8
+        },
+        {
+          "type": "recap",
+          "title": "Block 4 recap",
+          "text": "You compared the tones in pairs and traced tones 2 and 4. You recognised all four with the marks, and then by ear alone."
+        }
+      ],
+      "next": "1.12"
+    },
+    {
+      "id": "1.12",
+      "background": "baggage_carousel",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "This is a. Open your mouth wide, like the a in ‘father’. Tap Play to hear ā.",
+          "audio": "a1"
+        },
+        {
+          "type": "speak",
+          "item": "a1",
+          "mode": "tone",
+          "max_tries": 2,
+          "instruction": "Say ā. Open your mouth wide and keep it high and flat.",
+          "hint": "Keep it high and flat. Don’t let it drop."
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "This is o. Round your lips, like the o in ‘more’. Tap Play to hear ō.",
+          "audio": "o1"
+        },
+        {
+          "type": "listen_choose",
+          "instruction": "Listen. Tap the vowel you hear.",
+          "prompt_audio": [
+            "a1",
+            "a1",
+            "a1",
+            "o1",
+            "o1",
+            "o1"
+          ],
+          "choices": [
+            {
+              "id": "a1"
+            },
+            {
+              "id": "o1"
+            }
+          ],
+          "colours": "always",
+          "feedback": {
+            "right": {
+              "a1": "Yes — ā, with an open mouth.",
+              "o1": "Yes — ō, with round lips."
+            },
+            "wrong": [
+              {
+                "heard": "a1",
+                "chose": "o1",
+                "text": "You chose ō (o, round lips). This one is ā (a, open mouth). Listen: ā … ō."
+              },
+              {
+                "heard": "o1",
+                "chose": "a1",
+                "text": "You chose ā (a, open mouth). This one is ō (o, round lips). Listen: ō … ā."
+              }
+            ]
+          },
+          "rounds": 6
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "This is e. Say it far back in the mouth, with your lips unrounded. Tap Play to hear ē.",
+          "audio": "e1"
+        },
+        {
+          "type": "trace",
+          "shape": "flat",
+          "audio": [
+            "e1"
+          ],
+          "instruction": "Trace the flat line. Tap ē to hear it while you draw.",
+          "feedback": {
+            "right": "Nice and steady.",
+            "wrong": "Keep the line level, like the voice."
+          }
+        },
+        {
+          "type": "speak",
+          "item": "e1",
+          "mode": "tone",
+          "max_tries": 2,
+          "instruction": "Say ē. Far back, lips unrounded, high and flat.",
+          "hint": "Keep it high and flat. Don’t let it drop."
+        }
+      ],
+      "next": "1.13"
+    },
+    {
+      "id": "1.13",
+      "background": "phone_by_exit",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "This is 你好: nǐ hǎo, hello."
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "This is 妈妈: māma, mum. The second syllable is short and light: ma.",
+          "audio": "ma1_ma5"
+        },
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "This is 爸爸: bàba, dad. The second syllable is short and light: ba.",
+          "audio": "ba4_ba5"
+        },
+        {
+          "type": "speak",
+          "item": "ma1_ma5",
+          "mode": "any",
+          "max_tries": 1,
+          "instruction": "Say mum: māma."
+        },
+        {
+          "type": "speak",
+          "item": "ba4_ba5",
+          "mode": "any",
+          "max_tries": 1,
+          "instruction": "Say dad: bàba."
+        }
+      ],
+      "next": "1.14"
+    },
+    {
+      "id": "1.14",
+      "background": "exit",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "tuantuan",
+          "text": "You can hear four tones: high and flat, rising, low, falling. You can say a, o, e and the words 你好, 妈妈, 爸爸. You are ready for the subway."
+        },
+        {
+          "type": "review",
+          "min": 4,
+          "max": 8,
+          "exercises": [
+            {
+              "type": "listen_choose",
+              "instruction": "Listen and choose the tone",
+              "prompt_audio": [
+                "ma2"
+              ],
+              "choices": [
+                {
+                  "id": "ma1",
+                  "label": "Tone 1 — high and flat"
+                },
+                {
+                  "id": "ma2",
+                  "label": "Tone 2 — rising"
+                },
+                {
+                  "id": "ma3",
+                  "label": "Tone 3 — low"
+                },
+                {
+                  "id": "ma4",
+                  "label": "Tone 4 — falling"
+                }
+              ],
+              "colours": "after_answer",
+              "feedback": {
+                "right": {
+                  "ma2": "Yes — má, tone 2: rising."
+                },
+                "wrong": [
+                  {
+                    "heard": "ma2",
+                    "chose": "ma1",
+                    "text": "You chose tone 1 (high and flat). This one is má, tone 2: rising. Listen: má … mā."
+                  },
+                  {
+                    "heard": "ma2",
+                    "chose": "ma3",
+                    "text": "You chose tone 3 (low). This one is má, tone 2: rising. Listen: má … mǎ."
+                  },
+                  {
+                    "heard": "ma2",
+                    "chose": "ma4",
+                    "text": "You chose tone 4 (falling). This one is má, tone 2: rising. Listen: má … mà."
+                  }
+                ]
+              },
+              "rounds": 1
+            },
+            {
+              "type": "listen_choose",
+              "instruction": "Listen and choose the syllable",
+              "prompt_audio": [
+                "ma3"
+              ],
+              "choices": [
+                {
+                  "id": "ma1"
+                },
+                {
+                  "id": "ma2"
+                },
+                {
+                  "id": "ma3"
+                },
+                {
+                  "id": "ma4"
+                }
+              ],
+              "colours": "always",
+              "feedback": {
+                "right": {
+                  "ma3": "Yes — mǎ, tone 3: low."
+                },
+                "wrong": [
+                  {
+                    "heard": "ma3",
+                    "chose": "ma1",
+                    "text": "You chose mā (tone 1, high and flat). This one is mǎ (tone 3, low). Listen: mǎ … mā."
+                  },
+                  {
+                    "heard": "ma3",
+                    "chose": "ma2",
+                    "text": "You chose má (tone 2, rising). This one is mǎ (tone 3, low). Listen: mǎ … má."
+                  },
+                  {
+                    "heard": "ma3",
+                    "chose": "ma4",
+                    "text": "You chose mà (tone 4, falling). This one is mǎ (tone 3, low). Listen: mǎ … mà."
+                  }
+                ]
+              },
+              "rounds": 1
+            },
+            {
+              "type": "trace",
+              "shape": "dip",
+              "audio": [
+                "ma3"
+              ],
+              "instruction": "Trace the low line. Tap mǎ to hear it while you draw.",
+              "feedback": {
+                "right": "Low and steady.",
+                "wrong": "Go down, stay low, then lift a little at the end."
+              }
+            },
+            {
+              "type": "speak",
+              "item": "ma1",
+              "mode": "tone",
+              "max_tries": 2,
+              "instruction": "Say it.",
+              "hint": "Hold the note. Don’t let it drop."
+            },
+            {
+              "type": "listen_choose",
+              "instruction": "Listen and choose the word",
+              "prompt_audio": [
+                "ba4_ba5"
+              ],
+              "choices": [
+                {
+                  "id": "ma1_ma5",
+                  "label": "妈妈"
+                },
+                {
+                  "id": "ba4_ba5",
+                  "label": "爸爸"
+                }
+              ],
+              "colours": "always",
+              "feedback": {
+                "right": {
+                  "ba4_ba5": "Yes — bàba, dad."
+                },
+                "wrong": [
+                  {
+                    "heard": "ba4_ba5",
+                    "chose": "ma1_ma5",
+                    "text": "You chose 妈妈 māma (mum): the first syllable is high and flat. This one is 爸爸 bàba (dad): the first syllable falls. Listen: bàba … māma."
+                  }
+                ]
+              },
+              "rounds": 1
+            },
+            {
+              "type": "listen_choose",
+              "instruction": "Listen and choose the vowel",
+              "prompt_audio": [
+                "e1"
+              ],
+              "choices": [
+                {
+                  "id": "a1",
+                  "label": "ā"
+                },
+                {
+                  "id": "o1",
+                  "label": "ō"
+                },
+                {
+                  "id": "e1",
+                  "label": "ē"
+                }
+              ],
+              "colours": "always",
+              "feedback": {
+                "right": {
+                  "e1": "Yes — ē, far back, lips unrounded."
+                },
+                "wrong": [
+                  {
+                    "heard": "e1",
+                    "chose": "a1",
+                    "text": "You chose ā (a, open mouth). This one is ē (e, far back, lips unrounded). Listen: ē … ā."
+                  },
+                  {
+                    "heard": "e1",
+                    "chose": "o1",
+                    "text": "You chose ō (o, round lips). This one is ē (e, far back, lips unrounded). Listen: ē … ō."
+                  }
+                ]
+              },
+              "rounds": 1
+            }
+          ]
+        },
+        {
+          "type": "passport",
+          "items": [
+            "a1",
+            "o1",
+            "e1",
+            "ma1",
+            "ma2",
+            "ma3",
+            "ma4",
+            "ma5",
+            "ma1_ma5",
+            "ba4_ba5"
+          ]
+        },
+        {
+          "type": "recap",
+          "title": "Block 5 recap",
+          "text": "You said the vowels a, o, e and the words 你好, 妈妈, 爸爸. The passport stamp is yours; next stop: the subway."
+        }
+      ]
     }
   ]
 }

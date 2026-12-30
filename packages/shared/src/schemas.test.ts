@@ -123,3 +123,85 @@ describe("Event schemas", () => {
     expect(EventBatchSchema.safeParse({ events: [] }).success).toBe(false);
   });
 });
+
+describe("listen_choose schema", () => {
+  const base = {
+    type: "listen_choose",
+    instruction: "Listen. Tap the tone you hear.",
+    prompt_audio: ["ma1", "ma1", "ma2", "ma2"],
+    choices: [
+      { id: "ma1", label: "Tone 1 — high and flat" },
+      { id: "ma2", label: "Tone 2 — rising" },
+    ],
+    rounds: 4,
+    colours: "after_answer",
+    feedback: {
+      right: { ma1: "Yes — mā, tone 1.", ma2: "Yes — má, tone 2." },
+      wrong: [
+        { heard: "ma1", chose: "ma2", text: "You chose tone 2." },
+        { heard: "ma2", chose: "ma1", text: "You chose tone 1." },
+      ],
+    },
+  };
+
+  it("accepts an instruction, a repeated prompt pool and per-choice feedback", () => {
+    const step = StepSchema.parse(base);
+    expect(step.type).toBe("listen_choose");
+    expect(step.type === "listen_choose" && step.feedback?.wrong).toHaveLength(2);
+  });
+
+  it("rejects empty feedback text and an unknown colours mode", () => {
+    expect(
+      StepSchema.safeParse({
+        ...base,
+        feedback: { ...base.feedback, wrong: [{ heard: "ma1", chose: "ma2", text: "" }] },
+      }).success,
+    ).toBe(false);
+    expect(StepSchema.safeParse({ ...base, colours: "sometimes" }).success).toBe(false);
+  });
+});
+
+describe("review, recap, trace and speak extensions", () => {
+  it("accepts a recap step and a review step with nested exercises", () => {
+    const recap = StepSchema.parse({ type: "recap", text: "You heard tone 1." });
+    expect(recap.type).toBe("recap");
+    const review = StepSchema.parse({
+      type: "review",
+      min: 4,
+      max: 8,
+      exercises: [
+        { type: "listen_choose", prompt_audio: ["a1"], choices: [{ id: "a1" }, { id: "o1" }] },
+        { type: "trace", shape: "dip", audio: ["a1"], feedback: { right: "Low and steady." } },
+        { type: "speak", item: "a1", mode: "tone", instruction: "Say ā." },
+      ],
+    });
+    expect(review.type === "review" && review.exercises).toHaveLength(3);
+  });
+
+  it("rejects a review exercise of an unsupported type", () => {
+    expect(
+      StepSchema.safeParse({
+        type: "review",
+        exercises: [{ type: "passport", items: ["a1"] }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("accepts an instruction on trace and speak steps", () => {
+    const trace = StepSchema.parse({
+      type: "trace",
+      shape: "flat",
+      audio: ["a1"],
+      instruction: "Trace the flat line.",
+      feedback: { right: "Nice and steady.", wrong: "Keep the line level." },
+    });
+    expect(trace.type === "trace" && trace.instruction).toBe("Trace the flat line.");
+    const speak = StepSchema.parse({
+      type: "speak",
+      item: "a1",
+      mode: "tone",
+      instruction: "Say ā.",
+    });
+    expect(speak.type === "speak" && speak.instruction).toBe("Say ā.");
+  });
+});

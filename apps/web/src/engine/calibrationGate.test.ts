@@ -42,6 +42,26 @@ describe("applyCalibrationGate", () => {
     expect(applyCalibrationGate(lesson, at("1.2", 1), false)).toEqual(at("1.2", 1));
   });
 
+  it("first start: a scene before calibration (1.1) is kept so the lesson starts at the arrival", () => {
+    const withArrival = LessonSchema.parse({
+      ...lesson,
+      scenes: [
+        {
+          id: "1.1",
+          background: "arrivals_hall",
+          steps: [{ type: "say", speaker: "tuantuan", text: "Hello." }],
+          next: "1.2",
+        },
+        ...lesson.scenes,
+      ],
+    });
+    expect(applyCalibrationGate(withArrival, at("1.1", 2), false)).toEqual(at("1.1", 2));
+    // An old cursor past calibration is still pulled back to 1.2.
+    expect(applyCalibrationGate(withArrival, at("1.3", 0), false)).toEqual(at("1.2", 0));
+    // Once calibration is resolved, 1.2 is skipped and the lesson continues on 1.3.
+    expect(applyCalibrationGate(withArrival, at("1.2", 0), true)).toEqual(at("1.3", 0));
+  });
+
   it("first start: unresolved calibration pulls an old cursor back to scene 1.2", () => {
     expect(applyCalibrationGate(lesson, at("1.3", 2, "open_gate"), false)).toEqual(at("1.2", 0));
   });
