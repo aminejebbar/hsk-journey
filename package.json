@@ -7,6 +7,8 @@
     "node": ">=24 <25"
   },
   "scripts": {
+    "dev": "pnpm --filter @hsk-journey/web dev",
+    "build": "pnpm --filter @hsk-journey/web build",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
