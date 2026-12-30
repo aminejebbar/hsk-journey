@@ -64,3 +64,30 @@ export async function getAllRecords<T>(storeName: string): Promise<T[]> {
     db.close();
   }
 }
+
+/** Read every key/value pair of a store (keys and values come back in the same order). */
+export async function getAllEntries<T>(
+  storeName: string,
+): Promise<Array<{ key: IDBValidKey; value: T }>> {
+  const db = await openDb();
+  try {
+    const transaction = db.transaction(storeName, "readonly");
+    const store = transaction.objectStore(storeName);
+    const keys = await requestToPromise(store.getAllKeys());
+    const values = await requestToPromise(store.getAll() as IDBRequest<T[]>);
+    return keys.map((key, index) => ({ key, value: values[index]! }));
+  } finally {
+    db.close();
+  }
+}
+
+/** Delete one record by key. Rejects on failure; callers decide whether it matters. */
+export async function deleteRecord(storeName: string, key: IDBValidKey): Promise<void> {
+  const db = await openDb();
+  try {
+    const transaction = db.transaction(storeName, "readwrite");
+    await requestToPromise(transaction.objectStore(storeName).delete(key));
+  } finally {
+    db.close();
+  }
+}

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { resetPersistence, setItem } from "../storage/persist";
 import {
   clearPitchRange,
   completeCalibration,
@@ -10,21 +11,8 @@ import {
   skipCalibration,
 } from "./calibration";
 
-class MemoryStorage {
-  private data = new Map<string, string>();
-  getItem(key: string): string | null {
-    return this.data.get(key) ?? null;
-  }
-  setItem(key: string, value: string): void {
-    this.data.set(key, value);
-  }
-  removeItem(key: string): void {
-    this.data.delete(key);
-  }
-}
-
 beforeEach(() => {
-  (globalThis as { localStorage?: unknown }).localStorage = new MemoryStorage();
+  resetPersistence();
 });
 
 describe("pitch range storage", () => {
@@ -41,14 +29,11 @@ describe("pitch range storage", () => {
   });
 
   it("ignores corrupt or incomplete values", () => {
-    globalThis.localStorage.setItem("hsk-journey:voice:v1", "{not json");
+    setItem("hsk-journey:voice:v1", "{not json");
     expect(loadPitchRange()).toBeNull();
-    globalThis.localStorage.setItem("hsk-journey:voice:v1", JSON.stringify({ low: 4 }));
+    setItem("hsk-journey:voice:v1", JSON.stringify({ low: 4 }));
     expect(loadPitchRange()).toBeNull();
-    globalThis.localStorage.setItem(
-      "hsk-journey:voice:v1",
-      JSON.stringify({ low: "low", high: 12 }),
-    );
+    setItem("hsk-journey:voice:v1", JSON.stringify({ low: "low", high: 12 }));
     expect(loadPitchRange()).toBeNull();
   });
 });
@@ -83,7 +68,7 @@ describe("calibration state", () => {
   });
 
   it("ignores an unknown stored state", () => {
-    globalThis.localStorage.setItem("hsk-journey:calibration:v1", "done");
+    setItem("hsk-journey:calibration:v1", "done");
     expect(loadCalibrationState()).toBe("unresolved");
     expect(isCalibrationResolved()).toBe(false);
   });

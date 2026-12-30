@@ -1,22 +1,16 @@
+import { getItem, removeItem, setItem } from "../storage/persist";
 import type { SpeakAttempt } from "./speakFlow";
 
 const STORAGE_KEY = "hsk-journey:speak-attempt:v1";
-
-function storage(): Storage | null {
-  try {
-    return typeof localStorage === "undefined" ? null : localStorage;
-  } catch {
-    return null;
-  }
-}
 
 /**
  * Attempt of the current speaking step, saved at verdict time. Restored after a
  * reload so the step keeps its tries and verdict (no new try, no duplicate
  * review event). Cleared when the step completes or the lesson restarts.
+ * Stored in IndexedDB (kv store) through the persistence facade.
  */
 export function loadSpeakAttempt(stepKey: string): SpeakAttempt | null {
-  const raw = storage()?.getItem(STORAGE_KEY);
+  const raw = getItem(STORAGE_KEY);
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<SpeakAttempt>;
@@ -45,7 +39,7 @@ export function loadSpeakAttempt(stepKey: string): SpeakAttempt | null {
 
 export function saveSpeakAttempt(attempt: SpeakAttempt): void {
   try {
-    storage()?.setItem(STORAGE_KEY, JSON.stringify(attempt));
+    setItem(STORAGE_KEY, JSON.stringify(attempt));
   } catch {
     // Best effort only: a storage failure never blocks the story.
   }
@@ -53,7 +47,7 @@ export function saveSpeakAttempt(attempt: SpeakAttempt): void {
 
 export function clearSpeakAttempt(): void {
   try {
-    storage()?.removeItem(STORAGE_KEY);
+    removeItem(STORAGE_KEY);
   } catch {
     // Nothing to clear.
   }

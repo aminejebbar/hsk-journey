@@ -4,6 +4,7 @@ import { completeCalibration, skipCalibration } from "../audio/calibration";
 import { lesson } from "../content/lessons";
 import { saveCursor } from "../engine/progress";
 import { SceneEngine } from "../engine/SceneEngine";
+import { resetPersistence } from "../storage/persist";
 import { CalibrateStep, CalibrateStepActions } from "./CalibrateStep";
 import { SayStep } from "./SayStep";
 import { SpeakStep } from "./SpeakStep";
@@ -14,21 +15,8 @@ const noop = () => {};
 /** React inserts `<!-- -->` between adjacent text nodes; strip it for readable assertions. */
 const text = (html: string) => html.replace(/<!-- -->/g, "");
 
-class MemoryStorage {
-  private data = new Map<string, string>();
-  getItem(key: string): string | null {
-    return this.data.get(key) ?? null;
-  }
-  setItem(key: string, value: string): void {
-    this.data.set(key, value);
-  }
-  removeItem(key: string): void {
-    this.data.delete(key);
-  }
-}
-
 beforeEach(() => {
-  (globalThis as { localStorage?: unknown }).localStorage = new MemoryStorage();
+  resetPersistence();
 });
 
 afterEach(() => {

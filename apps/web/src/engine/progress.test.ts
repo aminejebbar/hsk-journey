@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { LessonSchema } from "@hsk-journey/shared";
+import { resetPersistence, setItem } from "../storage/persist";
 import { clearCursor, firstCursor, loadCursor, saveCursor } from "./progress";
 
 const lesson = LessonSchema.parse({
@@ -24,21 +25,8 @@ const lesson = LessonSchema.parse({
   ],
 });
 
-class MemoryStorage {
-  private data = new Map<string, string>();
-  getItem(key: string): string | null {
-    return this.data.get(key) ?? null;
-  }
-  setItem(key: string, value: string): void {
-    this.data.set(key, value);
-  }
-  removeItem(key: string): void {
-    this.data.delete(key);
-  }
-}
-
 beforeEach(() => {
-  (globalThis as { localStorage?: unknown }).localStorage = new MemoryStorage();
+  resetPersistence();
 });
 
 describe("progress cursor", () => {
@@ -68,12 +56,12 @@ describe("progress cursor", () => {
     clearCursor();
     expect(loadCursor(lesson)).toEqual(firstCursor(lesson));
 
-    globalThis.localStorage.setItem("hsk-journey:progress:v2", "{not json");
+    setItem("hsk-journey:progress:v2", "{not json");
     expect(loadCursor(lesson)).toEqual(firstCursor(lesson));
   });
 
   it("ignores a 1.3 cursor saved under the old v1 key so scene 1.2 can be tested", () => {
-    globalThis.localStorage.setItem(
+    setItem(
       "hsk-journey:progress:v1",
       JSON.stringify({ lessonId: "hsk1-l01", sceneId: "1.3", stepIndex: 2 }),
     );
