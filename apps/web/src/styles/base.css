@@ -355,3 +355,115 @@ button:disabled {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* -------------------------------- Tuántuan -------------------------------- */
+
+.tuantuan {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tuantuan-medallion-text {
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+}
+
+/* Speech step with Tuántuan: panda on the left, speech and buttons on the right.
+   At 375 px the panda takes 5.5rem and the speech keeps the rest; the buttons
+   wrap below the text and are never pushed off screen. */
+.say-tuantuan {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.say-tuantuan-figure {
+  flex: 0 0 5.5rem;
+  width: 5.5rem;
+  padding: var(--space-1) var(--space-1) 0;
+  border-radius: var(--radius-md);
+  background: var(--tuantuan-backdrop);
+}
+
+.say-tuantuan-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (min-width: 30rem) {
+  .say-tuantuan-figure {
+    flex-basis: 7.5rem;
+    width: 7.5rem;
+  }
+}
+
+/* Light animation only: breathing, blinking and a small wave. */
+.tuantuan .hwrap {
+  transform-box: view-box;
+  transform-origin: 200px 440px;
+  animation: tuantuan-breathe 3.8s ease-in-out infinite;
+}
+
+.tuantuan .arm-r {
+  transform-box: view-box;
+  transform-origin: 272px 336px;
+  animation: tuantuan-wave 4.6s ease-in-out infinite;
+}
+
+.tuantuan .heyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tuantuan-blink 5.4s linear infinite;
+}
+
+@keyframes tuantuan-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-2px) scaleY(1.012);
+  }
+}
+
+@keyframes tuantuan-wave {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  68% {
+    transform: rotate(8deg);
+  }
+  76% {
+    transform: rotate(-4deg);
+  }
+  84% {
+    transform: rotate(7deg);
+  }
+  92% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes tuantuan-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tuantuan .hwrap,
+  .tuantuan .arm-r,
+  .tuantuan .heyes {
+    animation: none;
+  }
+}

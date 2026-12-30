@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { SayStep as SayStepData } from "@hsk-journey/shared";
 import { playAudio } from "../audio/player";
+import { Tuantuan } from "../components/Tuantuan";
 import type { StepProps } from "./types";
 
 const SPEAKER_NAMES: Record<string, string> = {
@@ -13,9 +14,10 @@ export function SayStep({ step, onDone }: StepProps<SayStepData>) {
   const [audioFailed, setAudioFailed] = useState(false);
   const speaker = SPEAKER_NAMES[step.speaker] ?? step.speaker;
   const audioId = step.audio;
+  const showsTuantuan = step.speaker === "tuantuan";
 
-  return (
-    <div className="card step-card">
+  const body = (
+    <>
       <p className="speaker">{speaker}</p>
       <p className="step-text">{step.text}</p>
       {audioFailed ? (
@@ -39,6 +41,19 @@ export function SayStep({ step, onDone }: StepProps<SayStepData>) {
           {step.continue_label ?? "Continue"}
         </button>
       </div>
+    </>
+  );
+
+  if (!showsTuantuan) {
+    return <div className="card step-card">{body}</div>;
+  }
+
+  return (
+    <div className="card step-card say-tuantuan">
+      <div className="say-tuantuan-figure">
+        <Tuantuan />
+      </div>
+      <div className="say-tuantuan-body">{body}</div>
     </div>
   );
 }
