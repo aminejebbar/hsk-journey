@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env*
+*.log
+.DS_Store
+# downloaded audio, see NOTICE.md
+apps/web/public/audio/

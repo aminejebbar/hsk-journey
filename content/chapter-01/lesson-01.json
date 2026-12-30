@@ -1,0 +1,21 @@
+{
+  "lesson_id": "hsk1-l01",
+  "version": 1,
+  "items": [
+    { "id": "a1", "kind": "syllable", "pinyin": "ā", "spoken": "ā", "tone": 1, "audio": "a1" },
+    { "id": "o1", "kind": "syllable", "pinyin": "ō", "spoken": "ō", "tone": 1, "audio": "o1" },
+    { "id": "e1", "kind": "syllable", "pinyin": "ē", "spoken": "ē", "tone": 1, "audio": "e1" }
+  ],
+  "scenes": [
+    {
+      "id": "1.3",
+      "background": "security_gate",
+      "steps": [
+        { "type": "say", "speaker": "tuantuan", "text": "High and flat, like that beep." },
+        { "type": "trace", "shape": "flat", "audio": ["a1", "o1", "e1"], "tip": "e is said far back in the mouth, lips unrounded." },
+        { "type": "speak", "item": "a1", "mode": "tone", "max_tries": 2, "hint": "Hold the note. Don’t let it drop.", "on_pass": "open_gate" }
+      ],
+      "next": "1.4"
+    }
+  ]
+}
