@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Lesson } from "@hsk-journey/shared";
 import { StepView, type StepOutcome } from "../steps/StepView";
+import { appendEventSafe, makeProgressEvent } from "../storage/events";
 import { SceneBackdrop } from "./SceneBackdrop";
 import { clearCursor, firstCursor, loadCursor, saveCursor, type Cursor } from "./progress";
 
@@ -32,20 +33,24 @@ export function SceneEngine({ lesson }: SceneEngineProps) {
   const handleDone = useCallback(
     (outcome: StepOutcome = {}) => {
       if (outcome.effect) setEffect(outcome.effect);
-      setCursor((current) => {
-        if (current.sceneId !== scene.id) return current;
-        const nextIndex = current.stepIndex + 1;
-        if (nextIndex < scene.steps.length) return { ...current, stepIndex: nextIndex };
-        const nextScene = scene.next
-          ? lesson.scenes.find((candidate) => candidate.id === scene.next)
-          : undefined;
-        if (nextScene) {
-          return { lessonId: lesson.lesson_id, sceneId: nextScene.id, stepIndex: 0 };
-        }
-        return { ...current, stepIndex: scene.steps.length };
-      });
+      const nextIndex = cursor.stepIndex + 1;
+      if (nextIndex < scene.steps.length) {
+        setCursor({ ...cursor, stepIndex: nextIndex });
+        return;
+      }
+      const nextScene = scene.next
+        ? lesson.scenes.find((candidate) => candidate.id === scene.next)
+        : undefined;
+      if (nextScene) {
+        setCursor({ lessonId: lesson.lesson_id, sceneId: nextScene.id, stepIndex: 0 });
+        return;
+      }
+      if (cursor.stepIndex < scene.steps.length) {
+        appendEventSafe(makeProgressEvent(lesson.lesson_id, scene.id));
+      }
+      setCursor({ ...cursor, stepIndex: scene.steps.length });
     },
-    [lesson, scene],
+    [cursor, lesson, scene],
   );
 
   const restart = useCallback(() => {

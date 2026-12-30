@@ -15,8 +15,8 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 | 5 | M1.2 `say`, `trace`, `speak` steps and No mic | done |
 | 6 | M1.3 Audio player and fetch script integration | done |
 | 7 | M1.4 Pitch capture, calibration, tone 1 classifier | done |
-| 8 | M1.5 IndexedDB progress and event log (optional) | not started |
-| 9 | M1.6 `packages/srs` (optional) | not started |
+| 8 | M1.5 IndexedDB progress and event log (optional) | partial |
+| 9 | M1.6 `packages/srs` (optional) | not done (needs `ts-fsrs`, not pre-approved) |
 
 ## Phase 1 — M0.3 React + Vite shell, theme tokens, tone colours
 
@@ -82,7 +82,7 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 - Negative test done: a temporary `lesson-99.json` with an unknown step type made `node scripts/validate-content.ts` exit 1 with the Zod discriminator error; file removed afterwards.
 
 **What is untested**
-- CI step downloading the audio from GitHub has not run yet at the time of writing (pushed right after this phase); to confirm in the Actions run.
+- CI step downloading the audio from GitHub: confirmed green on the Phase 3 CI run (36 s, `fetch-audio` + `pnpm check`).
 - Audio files are only checked for presence and non-empty size, not for decodability.
 
 **Assumptions / decisions**
@@ -188,18 +188,88 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 - `not_heard` never consumes a try; only `adjust` verdicts do.
 - Creaky voice / tone 3 specifics are out of scope for tone 1 (M3.3).
 
+## Phase 8 — M1.5 IndexedDB progress and event log (partial)
+
+**What was done**
+- `apps/web/src/storage/idb.ts`: tiny promise wrapper over IndexedDB (database `hsk-journey`, version 1, stores `events` keyed by uuid and `kv`). No dependency added.
+- `apps/web/src/storage/events.ts`: `ratingForSpeakTry` (missed = again, second-try pass = hard, first-try pass = good), `makeReviewEvent`, `makeProgressEvent` (validated with the shared Zod schemas, uuid + ISO time), `appendEvent` / `appendEventSafe` (best effort, never blocks) and `readEventLog` (sorted oldest first).
+- Wiring: `SpeakStep` appends a `speak` review event when a try passes (good/hard) or when the tries are used up (again); **"not heard" and "No mic" append nothing** (TECH_SPEC section 6). `SceneEngine` appends a `progress` event when a scene finishes.
+- `apps/web/src/storage/events.test.ts`: 4 tests (rating mapping, review event shape/uuid/ISO time, progress event shape, unique ids).
+
+**Why**
+- M1.5 asks for local progress and an append-only event log that can sync later (offline-safe, UUID idempotent).
+
+**How to test**
+- `pnpm check` → 46 tests pass.
+- In a browser: DevTools → Application → IndexedDB → `hsk-journey` → `events` after finishing the speak step and the scene (not verified by the agent; no browser automation available).
+
+**What is untested**
+- The IndexedDB calls themselves (`open`, `put`, `getAll`) were never executed: Node has no IndexedDB and no browser was driven. Only the pure event factories and the rating mapping are tested.
+- `readEventLog` is not used by the UI yet (no sync, no practice hub).
+
+**Why partial**
+- The resume cursor still lives in `localStorage` (Phase 4 code, tested); moving it into IndexedDB was left out to avoid destabilising the verified engine without a browser to test it.
+
 ## Decisions to confirm
 - **Voice thresholds** in `packages/voice/src/config.ts` are starting values; tune with real recordings before beta (M5.1).
 - **Other tones**: `speak` steps in `tone` mode for tones 2–4, and modes `any`/`burst`, accept any voice input for now (no assessment). Documented in code and here; real tone 2–4 analysis is M3.3.
 - **Calibration step** exists as a component but no scene uses it yet (content has no `calibrate` step). Either add it to lesson 1.2 content later or leave it optional.
 - **Gate behaviour**: the gate opens whenever the speak step completes (pass, No mic, or after two tries). The pass message differs; nothing blocks.
-- **Resume storage** is `localStorage` (`hsk-journey:progress:v1`) until M1.5 replaces it with IndexedDB.
+- **Resume storage** stays `localStorage` (`hsk-journey:progress:v1`); the new event log uses IndexedDB (`hsk-journey` / `events`). Moving the cursor to IndexedDB is left for M1.5 completion.
 - **Markdown excluded from Prettier** (carried from M0.1); night report and docs are not auto-formatted.
 - **Extra dependencies used**: none beyond the pre-approved list (react, react-dom, vite, @vitejs/plugin-react, zod, pitchy, vitest and their types). No `ts-fsrs` yet, so M1.6 was not started.
 
-## Known bugs
-- None so far.
+## How to run the app on Windows
+
+```powershell
+cd C:\Users\PC\Desktop\startup\chinese_engine
+git switch draft/m1-slice
+pnpm install
+node scripts/fetch-audio.mjs   # downloads the 74 audio files (gitignored)
+pnpm dev                       # then open http://localhost:5173
+```
+
+Other useful commands (same folder):
+
+```powershell
+pnpm check     # lint + format + typecheck + scripts typecheck + tests + content/audio check
+pnpm build     # production build of apps/web into apps/web/dist
+pnpm test      # vitest only
+```
+
+Note: `pnpm check` needs the audio files present (`node scripts/fetch-audio.mjs` first).
+
+## Manual test checklist
+
+Run with `pnpm dev` on `http://localhost:5173` (Chrome or Edge recommended; microphone needs `localhost` or https):
+
+1. Scene 1.3 opens on Tuántuan's line "High and flat, like that beep." with the security gate closed (barrier down, light red).
+2. Click **Continue** → trace step shows three tone-coloured letters `ā ō ē` and a dashed horizontal guide.
+3. Click `ā` → `a1.m4a` plays. Click `ō` → `o1.m4a` plays. Click `ē` → `e1.m4a` plays.
+4. Draw a flat line across the pad with the mouse/finger → "Nice and steady." Draw a slanted or very short stroke → tip "e is said far back in the mouth, lips unrounded."; Continue is still available.
+5. Click **Continue** → speak step shows a big red `ā`, hint "Hold the note. Don’t let it drop.", "Tries left: 2 of 2", **Say it** and **No mic**.
+6. Click **No mic** → step completes, gate barrier rotates open and the light turns green, "Scene 1.3 complete". (No review event is recorded.)
+7. Click **Restart scene** → back to step 1.
+8. Refresh the page mid-scene → it resumes at the same step (localStorage cursor).
+9. Click **Say it**, allow the microphone, hold a steady high "ā" for about a second → "High and flat: that is tone 1." → **Continue** → gate opens.
+10. Click **Restart scene**, click **Say it** and say a clearly rising or falling "á/à" → "Hold the note. Don’t let it drop." and "Tries left: 1 of 2". Do it again → "No worries, the story continues." → **Continue** → gate opens.
+11. Stay silent after clicking **Say it** → "I did not hear you. That is not a mistake: try again, or use No mic." and tries stay at 2 of 2.
+12. Refuse the microphone permission → a plain message, **No mic** still works.
+13. DevTools → Application → IndexedDB → `hsk-journey` → `events`: review and progress events appear after steps 6/9/10.
+
+## Known bugs and limitations
+- **Not exercised in a real browser by the agent**: clicks, pointer drawing, audio playback, microphone capture, IndexedDB and resume were only verified by unit tests, server-side rendering, build and HTTP probes. Bugs may remain in real interaction.
+- **Tone thresholds are unvalidated**: `VOICE_CONFIG.tone1` values (3 st range, 1.5 st drift, 250 ms) are educated guesses; real voices may be rejected or accepted wrongly.
+- **Tones 2–4 and `any`/`burst` modes accept any voice** (no assessment yet).
+- **Calibration step unreachable** from current content (no `calibrate` step in `lesson-01.json`).
+- **Missing audio in dev returns `index.html`** (Vite SPA fallback), surfacing as a generic audio error rather than a 404.
+- **Resume cursor in `localStorage`**, not IndexedDB yet (M1.5 partial).
+- **Bundle**: 103.55 kB gzip JS (budget 250 kB), includes React and Zod.
+- **Node 24 + pnpm 12 + TypeScript 6.0.3** pinned; `typescript-eslint` 8.79 does not support TypeScript 7 yet.
 
 ## Next steps
-- Phase 8 (M1.5): IndexedDB progress and event log — optional, only if time allows after phases 1–7 are verified.
-- Phase 9 (M1.6): `packages/srs` — needs `ts-fsrs` approval (not pre-approved), so not started.
+- M1.5 completion: move the resume cursor and calibrated range into IndexedDB, read the event log in the UI, prepare sync payloads (`EventBatchSchema`).
+- M1.6 `packages/srs`: needs `ts-fsrs` dependency approval; then events → FSRS cards with tests.
+- M3.3: tone 2, 3, 4 and neutral analysis in `packages/voice` (same `classifyTone` entry point, new branches and thresholds in `config.ts`).
+- M1.2/M1.3 follow-ups: M1.5 event wiring done; audio slow-playback control when content asks for it; real-phone tests (iPhone Safari and Android Chrome) for audio unlock and microphone.
+- Tune `VOICE_CONFIG` with real beginner recordings (M5.1) before relying on the verdicts.

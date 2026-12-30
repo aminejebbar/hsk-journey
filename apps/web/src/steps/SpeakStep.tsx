@@ -4,6 +4,7 @@ import { VOICE_CONFIG } from "@hsk-journey/voice";
 import { loadPitchRange } from "../audio/calibration";
 import { MicrophoneError, recordPitch } from "../audio/capture";
 import { analyzeTone1Recording } from "../audio/speakAnalysis";
+import { appendEventSafe, makeReviewEvent, ratingForSpeakTry } from "../storage/events";
 import type { StepProps } from "./types";
 
 type Phase = "idle" | "recording" | "checking" | "passed" | "adjust" | "exhausted" | "mic_error";
@@ -50,7 +51,13 @@ export function SpeakStep({ step, lesson, onDone }: StepProps<SpeakStepData>) {
   const triesLeft = Math.max(0, maxTries - triesUsed);
   const busy = phase === "recording" || phase === "checking";
   const hint = step.hint ?? "Try again.";
-  const finish = (passed: boolean) => onDone({ effect: step.on_pass, passed });
+  const finish = (passed: boolean, recordEvent = true) => {
+    // "No mic" records nothing; a pass or a missed try becomes a silent review event.
+    if (recordEvent) {
+      appendEventSafe(makeReviewEvent(item.id, "speak", ratingForSpeakTry(passed, triesUsed)));
+    }
+    onDone({ effect: step.on_pass, passed });
+  };
 
   async function handleSpeak() {
     if (busy) return;
@@ -147,7 +154,7 @@ export function SpeakStep({ step, lesson, onDone }: StepProps<SpeakStepData>) {
             {triesUsed > 0 || phase === "mic_error" ? "Try again" : "Say it"}
           </button>
         )}
-        <button type="button" className="button" onClick={() => finish(false)}>
+        <button type="button" className="button" onClick={() => finish(false, false)}>
           No mic
         </button>
       </div>
