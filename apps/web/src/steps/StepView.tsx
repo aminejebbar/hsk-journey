@@ -1,5 +1,8 @@
 import type { Lesson, Step } from "@hsk-journey/shared";
-import { SayStep, SpeakStep, TraceStep, UnsupportedStep } from "./PlaceholderSteps";
+import { CalibrateStep } from "./CalibrateStep";
+import { SayStep } from "./SayStep";
+import { SpeakStep } from "./SpeakStep";
+import { TraceStep } from "./TraceStep";
 import type { StepOutcome } from "./types";
 
 export interface StepViewProps {
@@ -17,8 +20,19 @@ export function StepView({ step, lesson, onDone }: StepViewProps) {
       return <TraceStep step={step} lesson={lesson} onDone={onDone} />;
     case "speak":
       return <SpeakStep step={step} lesson={lesson} onDone={onDone} />;
+    case "calibrate":
+      return <CalibrateStep step={step} lesson={lesson} onDone={onDone} />;
     default:
-      return <UnsupportedStep step={step} onDone={onDone} />;
+      return (
+        <div className="card step-card">
+          <p className="step-text">This step type ({step.type}) is not part of this slice yet.</p>
+          <div className="button-row">
+            <button type="button" className="button button-primary" onClick={() => onDone()}>
+              Continue
+            </button>
+          </div>
+        </div>
+      );
   }
 }
 

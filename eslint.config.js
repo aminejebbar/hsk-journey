@@ -14,5 +14,12 @@ export default [
       globals: globals.node,
     },
   },
+  {
+    // AudioWorklet global scope (loaded by the browser, not by Node).
+    files: ["apps/web/public/**/*.js"],
+    languageOptions: {
+      globals: { AudioWorkletProcessor: "readonly", registerProcessor: "readonly" },
+    },
+  },
   prettier,
 ];
