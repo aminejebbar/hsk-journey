@@ -20,7 +20,7 @@ import type { StepProps } from "./types";
  * offered. The review event is recorded as soon as the verdict is given.
  * Only tone 1 is assessed (M1.4); other tones and modes any/burst accept any voice.
  */
-export function SpeakStep({ step, lesson, onDone }: StepProps<SpeakStepData>) {
+export function SpeakStep({ step, lesson, onDone, onSignal }: StepProps<SpeakStepData>) {
   const item = lesson.items.find((candidate) => candidate.id === step.item);
   const maxTries = step.max_tries;
   const [phase, setPhase] = useState<SpeakPhase>("idle");
@@ -81,6 +81,8 @@ export function SpeakStep({ step, lesson, onDone }: StepProps<SpeakStepData>) {
       if (decision.rating) {
         appendEventSafe(makeReviewEvent(itemId, "speak", decision.rating));
       }
+      // Backdrop reaction at verdict time: pass beeps and opens, a miss nudges, exhaustion opens anyway.
+      if (decision.signal) onSignal?.(decision.signal);
       setPhase(decision.phase);
 
       if (decision.phase === "passed") {

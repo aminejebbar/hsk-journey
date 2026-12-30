@@ -8,7 +8,7 @@ import {
   voicedSamples,
   type VoicedSample,
 } from "@hsk-journey/voice";
-import { clearPitchRange, savePitchRange } from "../audio/calibration";
+import { completeCalibration, skipCalibration } from "../audio/calibration";
 import { MicrophoneError, recordPitch } from "../audio/capture";
 import type { StepProps } from "./types";
 
@@ -72,7 +72,7 @@ export function CalibrateStep({ step, onDone }: StepProps<CalibrateStepData>) {
         setMessage("I could not hear enough voice. Try again, or skip.");
         return;
       }
-      savePitchRange(range);
+      completeCalibration(range);
       setStatus("done");
       setMessage("Saved your comfortable range.");
     } catch (error) {
@@ -83,8 +83,8 @@ export function CalibrateStep({ step, onDone }: StepProps<CalibrateStepData>) {
   }
 
   function handleSkip() {
-    // Skipped calibration means contour-only checks: drop any previously saved range.
-    clearPitchRange();
+    // Skipped calibration is remembered: contour-only checks, no range, never asked again.
+    skipCalibration();
     onDone();
   }
 

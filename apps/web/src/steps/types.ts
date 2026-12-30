@@ -8,8 +8,16 @@ export interface StepOutcome {
   passed?: boolean;
 }
 
+/**
+ * Transient signal from a step to the scene, emitted at verdict time before the
+ * step completes, so the backdrop can react (open the gate, "not yet" nudge).
+ */
+export type StepSignal = "pass" | "miss" | "open_anyway";
+
 export interface StepProps<TStep> {
   step: TStep;
   lesson: Lesson;
   onDone: (outcome?: StepOutcome) => void;
+  /** Optional: used by steps that drive a scene reaction before completing. */
+  onSignal?: (signal: StepSignal) => void;
 }

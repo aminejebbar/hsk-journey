@@ -1,5 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { clearPitchRange, loadPitchRange, savePitchRange } from "./calibration";
+import {
+  clearPitchRange,
+  completeCalibration,
+  isCalibrationResolved,
+  loadCalibrationState,
+  loadPitchRange,
+  resetCalibration,
+  savePitchRange,
+  skipCalibration,
+} from "./calibration";
 
 class MemoryStorage {
   private data = new Map<string, string>();
@@ -41,5 +50,41 @@ describe("pitch range storage", () => {
       JSON.stringify({ low: "low", high: 12 }),
     );
     expect(loadPitchRange()).toBeNull();
+  });
+});
+
+describe("calibration state", () => {
+  it("is unresolved at first start", () => {
+    expect(loadCalibrationState()).toBe("unresolved");
+    expect(isCalibrationResolved()).toBe(false);
+  });
+
+  it("completing saves the range and marks calibration resolved", () => {
+    completeCalibration({ low: 4, high: 12 });
+    expect(loadCalibrationState()).toBe("completed");
+    expect(isCalibrationResolved()).toBe(true);
+    expect(loadPitchRange()).toEqual({ low: 4, high: 12 });
+  });
+
+  it("skipping clears any saved range and marks calibration resolved", () => {
+    savePitchRange({ low: 1, high: 2 });
+    skipCalibration();
+    expect(loadCalibrationState()).toBe("skipped");
+    expect(isCalibrationResolved()).toBe(true);
+    expect(loadPitchRange()).toBeNull();
+  });
+
+  it("reset forgets the state and the range so calibration is asked again", () => {
+    completeCalibration({ low: 4, high: 12 });
+    resetCalibration();
+    expect(loadCalibrationState()).toBe("unresolved");
+    expect(isCalibrationResolved()).toBe(false);
+    expect(loadPitchRange()).toBeNull();
+  });
+
+  it("ignores an unknown stored state", () => {
+    globalThis.localStorage.setItem("hsk-journey:calibration:v1", "done");
+    expect(loadCalibrationState()).toBe("unresolved");
+    expect(isCalibrationResolved()).toBe(false);
   });
 });

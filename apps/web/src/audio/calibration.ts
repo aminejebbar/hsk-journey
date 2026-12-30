@@ -1,6 +1,10 @@
 import type { PitchRange } from "@hsk-journey/voice";
 
-const STORAGE_KEY = "hsk-journey:voice:v1";
+const RANGE_KEY = "hsk-journey:voice:v1";
+const STATE_KEY = "hsk-journey:calibration:v1";
+
+/** Calibration is asked once, at first start: unresolved until completed or skipped. */
+export type CalibrationState = "unresolved" | "completed" | "skipped";
 
 function storage(): Storage | null {
   try {
@@ -10,9 +14,9 @@ function storage(): Storage | null {
   }
 }
 
-/** Calibrated comfortable pitch range saved by the calibrate step, if any. */
+/** Calibrated comfortable pitch range, if one is stored. */
 export function loadPitchRange(): PitchRange | null {
-  const raw = storage()?.getItem(STORAGE_KEY);
+  const raw = storage()?.getItem(RANGE_KEY);
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<PitchRange>;
@@ -26,7 +30,7 @@ export function loadPitchRange(): PitchRange | null {
 
 export function savePitchRange(range: PitchRange): void {
   try {
-    storage()?.setItem(STORAGE_KEY, JSON.stringify(range));
+    storage()?.setItem(RANGE_KEY, JSON.stringify(range));
   } catch {
     // Best effort only; the classifier falls back to contour-only checks without a range.
   }
@@ -34,8 +38,52 @@ export function savePitchRange(range: PitchRange): void {
 
 export function clearPitchRange(): void {
   try {
-    storage()?.removeItem(STORAGE_KEY);
+    storage()?.removeItem(RANGE_KEY);
   } catch {
     // Nothing to clear.
+  }
+}
+
+export function loadCalibrationState(): CalibrationState {
+  const raw = storage()?.getItem(STATE_KEY);
+  return raw === "completed" || raw === "skipped" ? raw : "unresolved";
+}
+
+/** True once calibration was completed or skipped: scene 1.2 is never shown again. */
+export function isCalibrationResolved(): boolean {
+  return loadCalibrationState() !== "unresolved";
+}
+
+/** Finish calibration: store the range and remember it is done. */
+export function completeCalibration(range: PitchRange): void {
+  savePitchRange(range);
+  try {
+    storage()?.setItem(STATE_KEY, "completed");
+  } catch {
+    // Best effort; the range is still saved.
+  }
+}
+
+/** Skip calibration: contour-only checks, no range, and never ask again. */
+export function skipCalibration(): void {
+  clearPitchRange();
+  try {
+    storage()?.setItem(STATE_KEY, "skipped");
+  } catch {
+    // Best effort.
+  }
+}
+
+/**
+ * Forget the saved range and the resolved state, so calibration is asked again.
+ * Used by the dev-only "Reset calibration" button now, and reusable by a
+ * future "Recalibrate" setting (settings screen comes later).
+ */
+export function resetCalibration(): void {
+  clearPitchRange();
+  try {
+    storage()?.removeItem(STATE_KEY);
+  } catch {
+    // Best effort.
   }
 }

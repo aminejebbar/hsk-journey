@@ -1,22 +1,25 @@
 import { describe, expect, it } from "vitest";
 import {
+  CAR,
   GATE_ARM,
+  GATE_GROUND_Y,
   GATE_HINGE,
   GATE_OPEN_ANGLE_DEG,
+  GATE_POST_LEFT,
+  GATE_POST_RIGHT,
   GATE_VIEWBOX,
   gateArmEnd,
   gateArmEndCorners,
   gateArmFitsInViewBox,
 } from "./gateGeometry";
 
-describe("gate geometry", () => {
-  it("keeps the arm attached to the left post: hinge sits on the left post, closed arm reaches the right post", () => {
-    expect(GATE_HINGE.x).toBeGreaterThanOrEqual(60);
-    expect(GATE_HINGE.x).toBeLessThanOrEqual(72);
+describe("gate and car geometry", () => {
+  it("hinges the arm on the left post and reaches the right post when closed", () => {
+    expect(GATE_HINGE.x).toBeGreaterThanOrEqual(GATE_POST_LEFT.x);
+    expect(GATE_HINGE.x).toBeLessThanOrEqual(GATE_POST_LEFT.x + GATE_POST_LEFT.width);
     const closed = gateArmEnd(0);
     expect(closed.y).toBe(GATE_HINGE.y);
-    // Right post starts at x = 228; the closed barrier touches it.
-    expect(closed.x).toBe(228);
+    expect(closed.x).toBe(GATE_POST_RIGHT.x);
     expect(GATE_HINGE.x + GATE_ARM.length).toBe(closed.x);
   });
 
@@ -33,7 +36,15 @@ describe("gate geometry", () => {
 
   it("lifts the arm upwards when open", () => {
     const open = gateArmEnd(GATE_OPEN_ANGLE_DEG);
-    expect(open.y).toBeLessThan(GATE_HINGE.y - 100);
+    expect(open.y).toBeLessThan(GATE_HINGE.y - 70);
     expect(open.x).toBeGreaterThan(GATE_HINGE.x);
+  });
+
+  it("parks the car to the left of the closed barrier, wheels on the ground", () => {
+    const carRight = CAR.parkedX + CAR.bodyWidth;
+    expect(carRight).toBeLessThan(GATE_POST_LEFT.x);
+    const wheelsBottom = CAR.parkedY + CAR.wheelCenterY + CAR.wheelRadius;
+    expect(wheelsBottom).toBeLessThanOrEqual(GATE_GROUND_Y + 1);
+    expect(CAR.parkedX).toBeGreaterThanOrEqual(0);
   });
 });

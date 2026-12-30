@@ -5,6 +5,8 @@ export interface Cursor {
   sceneId: string;
   /** Index of the current step inside the scene; equals the step count when the scene is finished. */
   stepIndex: number;
+  /** Scene effect applied when the scene finished (e.g. `open_gate`), so a reload keeps the open state. */
+  effect?: string | null;
 }
 
 // v2: scene 1.2 (calibration) was added before 1.3, so cursors saved under v1
@@ -37,7 +39,9 @@ export function loadCursor(lesson: Lesson): Cursor {
     if (!scene) return fallback;
     const rawIndex = typeof parsed.stepIndex === "number" ? Math.trunc(parsed.stepIndex) : 0;
     const stepIndex = Math.min(Math.max(0, rawIndex), scene.steps.length);
-    return { lessonId: lesson.lesson_id, sceneId: scene.id, stepIndex };
+    const cursor: Cursor = { lessonId: lesson.lesson_id, sceneId: scene.id, stepIndex };
+    if (typeof parsed.effect === "string") cursor.effect = parsed.effect;
+    return cursor;
   } catch {
     return fallback;
   }

@@ -3,23 +3,24 @@ import { CalibrateStep } from "./CalibrateStep";
 import { SayStep } from "./SayStep";
 import { SpeakStep } from "./SpeakStep";
 import { TraceStep } from "./TraceStep";
-import type { StepOutcome } from "./types";
+import type { StepOutcome, StepSignal } from "./types";
 
 export interface StepViewProps {
   step: Step;
   lesson: Lesson;
   onDone: (outcome?: StepOutcome) => void;
+  onSignal?: (signal: StepSignal) => void;
 }
 
 /** Registry: one component per step type. Content never chooses components directly. */
-export function StepView({ step, lesson, onDone }: StepViewProps) {
+export function StepView({ step, lesson, onDone, onSignal }: StepViewProps) {
   switch (step.type) {
     case "say":
       return <SayStep step={step} lesson={lesson} onDone={onDone} />;
     case "trace":
       return <TraceStep step={step} lesson={lesson} onDone={onDone} />;
     case "speak":
-      return <SpeakStep step={step} lesson={lesson} onDone={onDone} />;
+      return <SpeakStep step={step} lesson={lesson} onDone={onDone} onSignal={onSignal} />;
     case "calibrate":
       return <CalibrateStep step={step} lesson={lesson} onDone={onDone} />;
     default:

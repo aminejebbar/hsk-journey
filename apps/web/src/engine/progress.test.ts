@@ -97,4 +97,14 @@ describe("progress cursor", () => {
       stepIndex: 0,
     });
   });
+
+  it("keeps the scene effect of a finished scene across a reload", () => {
+    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.3", stepIndex: 2, effect: "open_gate" });
+    expect(loadCursor(lesson)).toEqual({
+      lessonId: "hsk1-l01",
+      sceneId: "1.3",
+      stepIndex: 2,
+      effect: "open_gate",
+    });
+  });
 });
