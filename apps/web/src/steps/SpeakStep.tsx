@@ -4,20 +4,26 @@ import { VOICE_CONFIG } from "@hsk-journey/voice";
 import { loadPitchRange } from "../audio/calibration";
 import { MicrophoneError, recordPitch } from "../audio/capture";
 import { analyzeTone1Recording } from "../audio/speakAnalysis";
-import { appendEventSafe, makeReviewEvent, ratingForSpeakTry } from "../storage/events";
+import { appendEventSafe, makeReviewEvent } from "../storage/events";
+import {
+  decideSpeakOutcome,
+  shouldShowNoMic,
+  type SpeakPhase,
+  type SpeakVerdict,
+} from "./speakFlow";
 import type { StepProps } from "./types";
-
-type Phase = "idle" | "recording" | "checking" | "passed" | "adjust" | "exhausted" | "mic_error";
 
 /**
  * Speaking step. Two tries, then the story continues. "Not heard" is never a
- * mistake and does not use a try. "No mic" is always available and never blocks.
+ * mistake and does not use a try. "No mic" is available while the step is
+ * unresolved and never blocks; once passed or out of tries, only Continue is
+ * offered. The review event is recorded as soon as the verdict is given.
  * Only tone 1 is assessed (M1.4); other tones and modes any/burst accept any voice.
  */
 export function SpeakStep({ step, lesson, onDone }: StepProps<SpeakStepData>) {
   const item = lesson.items.find((candidate) => candidate.id === step.item);
   const maxTries = step.max_tries;
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [phase, setPhase] = useState<SpeakPhase>("idle");
   const [triesUsed, setTriesUsed] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
   const mounted = useRef(true);
@@ -51,13 +57,11 @@ export function SpeakStep({ step, lesson, onDone }: StepProps<SpeakStepData>) {
   const triesLeft = Math.max(0, maxTries - triesUsed);
   const busy = phase === "recording" || phase === "checking";
   const hint = step.hint ?? "Try again.";
-  const finish = (passed: boolean, recordEvent = true) => {
-    // "No mic" records nothing; a pass or a missed try becomes a silent review event.
-    if (recordEvent) {
-      appendEventSafe(makeReviewEvent(item.id, "speak", ratingForSpeakTry(passed, triesUsed)));
-    }
+  const itemId = item.id;
+
+  function finish(passed: boolean) {
     onDone({ effect: step.on_pass, passed });
-  };
+  }
 
   async function handleSpeak() {
     if (busy) return;
@@ -68,34 +72,24 @@ export function SpeakStep({ step, lesson, onDone }: StepProps<SpeakStepData>) {
       if (!mounted.current) return;
       setPhase("checking");
 
-      if (!assessed) {
-        setPhase("passed");
-        setMessage("Heard you. The story goes on.");
-        return;
+      const verdict: SpeakVerdict = assessed
+        ? analyzeTone1Recording(recording.samples, recording.sampleRate, loadPitchRange()).verdict
+        : "pass";
+      const decision = decideSpeakOutcome(verdict, triesUsed, maxTries);
+      setTriesUsed(decision.triesUsed);
+      // Record the review event at verdict time so a reload before Continue cannot lose it.
+      if (decision.rating) {
+        appendEventSafe(makeReviewEvent(itemId, "speak", decision.rating));
       }
+      setPhase(decision.phase);
 
-      const result = analyzeTone1Recording(
-        recording.samples,
-        recording.sampleRate,
-        loadPitchRange(),
-      );
-      if (result.verdict === "pass") {
-        setPhase("passed");
-        setMessage("High and flat: that is tone 1.");
-        return;
-      }
-      if (result.verdict === "not_heard") {
-        setPhase("adjust");
-        setMessage("I did not hear you. That is not a mistake: try again, or use No mic.");
-        return;
-      }
-      const used = triesUsed + 1;
-      setTriesUsed(used);
-      if (used >= maxTries) {
-        setPhase("exhausted");
+      if (decision.phase === "passed") {
+        setMessage(assessed ? "High and flat: that is tone 1." : "Heard you. The story goes on.");
+      } else if (decision.phase === "exhausted") {
         setMessage("No worries, the story continues.");
+      } else if (verdict === "not_heard") {
+        setMessage("I did not hear you. That is not a mistake: try again, or use No mic.");
       } else {
-        setPhase("adjust");
         setMessage(hint);
       }
     } catch (error) {
@@ -154,9 +148,11 @@ export function SpeakStep({ step, lesson, onDone }: StepProps<SpeakStepData>) {
             {triesUsed > 0 || phase === "mic_error" ? "Try again" : "Say it"}
           </button>
         )}
-        <button type="button" className="button" onClick={() => finish(false, false)}>
-          No mic
-        </button>
+        {shouldShowNoMic(phase) ? (
+          <button type="button" className="button" onClick={() => finish(false)}>
+            No mic
+          </button>
+        ) : null}
       </div>
     </div>
   );
