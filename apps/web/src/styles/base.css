@@ -355,3 +355,52 @@ button:disabled {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ----------------------------- Listen and choose --------------------------- */
+
+.listen-choose .choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-2);
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 3.25rem;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-lg);
+  text-align: center;
+}
+
+/* Answered choices stay readable; state is carried by a glyph and a border style too. */
+.choice:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.choice-primary {
+  font-weight: 600;
+}
+
+.choice-secondary {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.choice-mark {
+  font-weight: 700;
+  line-height: 1;
+}
+
+.choice-correct {
+  border: 2px solid var(--color-success);
+}
+
+.choice-wrong {
+  border: 2px dashed var(--color-warning);
+}

@@ -123,3 +123,40 @@ describe("Event schemas", () => {
     expect(EventBatchSchema.safeParse({ events: [] }).success).toBe(false);
   });
 });
+
+describe("listen_choose schema", () => {
+  const base = {
+    type: "listen_choose",
+    instruction: "Listen. Tap the tone you hear.",
+    prompt_audio: ["ma1", "ma1", "ma2", "ma2"],
+    choices: [
+      { id: "ma1", label: "Tone 1 — high and flat" },
+      { id: "ma2", label: "Tone 2 — rising" },
+    ],
+    rounds: 4,
+    colours: "after_answer",
+    feedback: {
+      right: { ma1: "Yes — mā, tone 1.", ma2: "Yes — má, tone 2." },
+      wrong: [
+        { heard: "ma1", chose: "ma2", text: "You chose tone 2." },
+        { heard: "ma2", chose: "ma1", text: "You chose tone 1." },
+      ],
+    },
+  };
+
+  it("accepts an instruction, a repeated prompt pool and per-choice feedback", () => {
+    const step = StepSchema.parse(base);
+    expect(step.type).toBe("listen_choose");
+    expect(step.type === "listen_choose" && step.feedback?.wrong).toHaveLength(2);
+  });
+
+  it("rejects empty feedback text and an unknown colours mode", () => {
+    expect(
+      StepSchema.safeParse({
+        ...base,
+        feedback: { ...base.feedback, wrong: [{ heard: "ma1", chose: "ma2", text: "" }] },
+      }).success,
+    ).toBe(false);
+    expect(StepSchema.safeParse({ ...base, colours: "sometimes" }).success).toBe(false);
+  });
+});

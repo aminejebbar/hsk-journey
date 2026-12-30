@@ -60,14 +60,44 @@ export const ListenChoiceSchema = z.object({
   id: AudioIdSchema,
   label: z.string().min(1).optional(),
 });
+export type ListenChoice = z.infer<typeof ListenChoiceSchema>;
+
+/** Right answer for a prompt, and one written explanation for every wrong choice. */
+export const ListenFeedbackSchema = z.object({
+  /** Prompt audio id -> message shown when the learner picks the right choice. */
+  right: z.record(AudioIdSchema, z.string().min(1)),
+  /** One entry per (heard, chose) pair with different audio ids. */
+  wrong: z.array(
+    z.object({
+      heard: AudioIdSchema,
+      chose: AudioIdSchema,
+      text: z.string().min(1),
+    }),
+  ),
+});
+export type ListenFeedback = z.infer<typeof ListenFeedbackSchema>;
 
 export const ListenChooseStepSchema = z.object({
   type: z.literal("listen_choose"),
+  /** Shown above the choices, e.g. "Listen. Tap the syllable you hear." */
+  instruction: z.string().min(1).optional(),
+  /**
+   * Prompt audio id(s). An id listed several times is heard several times;
+   * the pool is shuffled on every play, so repeated ids give a balanced mix.
+   */
   prompt_audio: z.union([AudioIdSchema, z.array(AudioIdSchema).min(1)]),
   choices: z.array(ListenChoiceSchema).min(2),
+  /** Number of rounds; defaults to the length of the prompt pool. */
   rounds: z.number().int().positive().optional(),
+  /**
+   * `always`: tone marks and colours are visible from the start.
+   * `after_answer`: choices hide tone marks and colours until the learner answers,
+   * then the marked syllable is revealed (ear-only exercise 1.11.2).
+   * `never`: tone marks and colours are never shown.
+   */
   colours: z.enum(["always", "after_answer", "never"]).optional(),
   ordered: z.boolean().optional(),
+  feedback: ListenFeedbackSchema.optional(),
 });
 
 export const TraceStepSchema = z.object({

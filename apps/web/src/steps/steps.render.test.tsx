@@ -5,10 +5,12 @@ import { lesson } from "../content/lessons";
 import { saveCursor } from "../engine/progress";
 import { SceneEngine } from "../engine/SceneEngine";
 import { CalibrateStep, CalibrateStepActions } from "./CalibrateStep";
+import { ListenChooseStep } from "./ListenChooseStep";
 import { SayStep } from "./SayStep";
 import { SpeakStep } from "./SpeakStep";
 import { TraceStep } from "./TraceStep";
 import { saveSpeakAttempt } from "./speakAttempt";
+import { LessonSchema } from "@hsk-journey/shared";
 
 const noop = () => {};
 /** React inserts `<!-- -->` between adjacent text nodes; strip it for readable assertions. */
@@ -373,5 +375,102 @@ describe("calibration actions (PR #53 review bug B)", () => {
     );
     expect(html).toContain("Record");
     expect(html).toContain("Skip");
+  });
+});
+
+describe("listen and choose step", () => {
+  const toneLesson = LessonSchema.parse({
+    lesson_id: "hsk1-l01",
+    version: 1,
+    items: [
+      { id: "ma1", kind: "syllable", pinyin: "mā", spoken: "mā", tone: 1, audio: "ma1" },
+      { id: "ma2", kind: "syllable", pinyin: "má", spoken: "má", tone: 2, audio: "ma2" },
+    ],
+    scenes: [
+      {
+        id: "1.10",
+        background: "baggage_carousel",
+        steps: [{ type: "say", speaker: "tuantuan", text: "Listen." }],
+      },
+    ],
+  });
+
+  const alwaysStep = {
+    type: "listen_choose" as const,
+    instruction: "Listen. Tap the syllable you hear.",
+    prompt_audio: ["ma1", "ma1", "ma2", "ma2"],
+    choices: [{ id: "ma1" }, { id: "ma2" }],
+    rounds: 4,
+    colours: "always" as const,
+    feedback: {
+      right: { ma1: "Yes — mā stays flat: tone 1.", ma2: "Yes — má rises: tone 2." },
+      wrong: [
+        { heard: "ma1", chose: "ma2", text: "You chose má (tone 2, rising)." },
+        { heard: "ma2", chose: "ma1", text: "You chose mā (tone 1, high and flat)." },
+      ],
+    },
+  };
+
+  it("shows the instruction, the round counter, Play and the marked choices", () => {
+    const html = text(
+      renderToString(<ListenChooseStep step={alwaysStep} lesson={toneLesson} onDone={noop} />),
+    );
+    expect(html).toContain("Listen. Tap the syllable you hear.");
+    expect(html).toContain("Round 1 of 4");
+    expect(html).toContain(">Play<");
+    expect(html).toContain("mā");
+    expect(html).toContain("má");
+    expect(html).toContain("pinyin-tone-1");
+    expect(html).toContain("pinyin-tone-2");
+    // Nothing is revealed before the learner answers.
+    expect(html).not.toContain("feedback");
+    expect(html).not.toContain(">Next<");
+  });
+
+  it("hides tone marks and colours before the answer when colours is after_answer", () => {
+    const html = text(
+      renderToString(
+        <ListenChooseStep
+          step={{
+            ...alwaysStep,
+            instruction: "Listen. Tap the tone you hear.",
+            choices: [
+              { id: "ma1", label: "Tone 1 — high and flat" },
+              { id: "ma2", label: "Tone 2 — rising" },
+            ],
+            colours: "after_answer",
+          }}
+          lesson={toneLesson}
+          onDone={noop}
+        />,
+      ),
+    );
+    expect(html).toContain("Tone 1 — high and flat");
+    expect(html).toContain("Tone 2 — rising");
+    expect(html).not.toContain("mā");
+    expect(html).not.toContain("má");
+    expect(html).not.toContain("pinyin-tone-");
+  });
+
+  it("never shows tone marks when colours is never", () => {
+    const html = text(
+      renderToString(
+        <ListenChooseStep
+          step={{
+            ...alwaysStep,
+            choices: [
+              { id: "ma1", label: "Tone 1 — high and flat" },
+              { id: "ma2", label: "Tone 2 — rising" },
+            ],
+            colours: "never",
+          }}
+          lesson={toneLesson}
+          onDone={noop}
+        />,
+      ),
+    );
+    expect(html).toContain("Tone 1 — high and flat");
+    expect(html).not.toContain("mā");
+    expect(html).not.toContain("pinyin-tone-");
   });
 });
