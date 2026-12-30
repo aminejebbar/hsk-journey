@@ -17,6 +17,8 @@ export type StepSignal = "pass" | "miss" | "open_anyway";
 export interface StepProps<TStep> {
   step: TStep;
   lesson: Lesson;
+  /** lessonId:sceneId:stepIndex, for steps that persist per-step state across reloads. */
+  stepKey?: string;
   onDone: (outcome?: StepOutcome) => void;
   /** Optional: used by steps that drive a scene reaction before completing. */
   onSignal?: (signal: StepSignal) => void;

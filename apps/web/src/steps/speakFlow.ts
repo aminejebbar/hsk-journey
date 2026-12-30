@@ -54,3 +54,44 @@ export function decideSpeakOutcome(
 export function shouldShowNoMic(phase: SpeakPhase): boolean {
   return phase !== "passed" && phase !== "exhausted";
 }
+
+/** Feedback shown once a verdict is known. */
+export function speakFeedbackMessage(
+  verdict: SpeakVerdict,
+  decision: SpeakDecision,
+  hint: string,
+  assessed: boolean,
+): string {
+  if (decision.phase === "passed") {
+    return assessed ? "High and flat: that is tone 1." : "Heard you. The story goes on.";
+  }
+  if (decision.phase === "exhausted") return "No worries, the story continues.";
+  if (verdict === "not_heard") {
+    return "I did not hear you. That is not a mistake: try again, or use No mic.";
+  }
+  return hint;
+}
+
+/**
+ * The attempt state to persist at verdict time so a reload between the verdict
+ * and Continue restores the same tries and verdict instead of offering a new
+ * attempt (which would refund a try and record a duplicate review event).
+ * "Not heard" consumes nothing and records nothing, so it persists nothing.
+ */
+export interface SpeakAttempt {
+  /** lessonId:sceneId:stepIndex of the speaking step. */
+  stepKey: string;
+  phase: "passed" | "adjust" | "exhausted";
+  triesUsed: number;
+  message: string;
+}
+
+export function attemptForVerdict(
+  stepKey: string,
+  verdict: SpeakVerdict,
+  decision: SpeakDecision,
+  message: string,
+): SpeakAttempt | null {
+  if (verdict === "not_heard") return null;
+  return { stepKey, phase: decision.phase, triesUsed: decision.triesUsed, message };
+}

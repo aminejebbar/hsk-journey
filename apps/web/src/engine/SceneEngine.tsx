@@ -3,6 +3,7 @@ import type { Lesson } from "@hsk-journey/shared";
 import { playBeep } from "../audio/beep";
 import { isCalibrationResolved, resetCalibration } from "../audio/calibration";
 import { StepView, type StepOutcome } from "../steps/StepView";
+import { clearSpeakAttempt } from "../steps/speakAttempt";
 import type { StepSignal } from "../steps/types";
 import { appendEventSafe, makeProgressEvent } from "../storage/events";
 import { applyCalibrationGate } from "./calibrationGate";
@@ -139,6 +140,7 @@ export function SceneEngine({ lesson }: SceneEngineProps) {
    */
   const restartLesson = useCallback(() => {
     clearCursor();
+    clearSpeakAttempt();
     setEffect(null);
     setGatePhase("arriving");
     setCursor(applyCalibrationGate(lesson, firstCursor(lesson), isCalibrationResolved()));
@@ -148,6 +150,7 @@ export function SceneEngine({ lesson }: SceneEngineProps) {
   const handleResetCalibration = useCallback(() => {
     resetCalibration();
     clearCursor();
+    clearSpeakAttempt();
     setEffect(null);
     setGatePhase("arriving");
     setCursor(firstCursor(lesson));
@@ -179,6 +182,7 @@ export function SceneEngine({ lesson }: SceneEngineProps) {
             key={`${scene.id}:${effectiveCursor.stepIndex}`}
             step={step}
             lesson={lesson}
+            stepKey={`${lesson.lesson_id}:${scene.id}:${effectiveCursor.stepIndex}`}
             onDone={handleDone}
             onSignal={handleSignal}
           />

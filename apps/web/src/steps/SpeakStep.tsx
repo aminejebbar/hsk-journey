@@ -6,26 +6,39 @@ import { MicrophoneError, recordPitch } from "../audio/capture";
 import { analyzeTone1Recording } from "../audio/speakAnalysis";
 import { appendEventSafe, makeReviewEvent } from "../storage/events";
 import {
+  attemptForVerdict,
   decideSpeakOutcome,
   shouldShowNoMic,
+  speakFeedbackMessage,
+  type SpeakAttempt,
   type SpeakPhase,
   type SpeakVerdict,
 } from "./speakFlow";
+import { clearSpeakAttempt, loadSpeakAttempt, saveSpeakAttempt } from "./speakAttempt";
 import type { StepProps } from "./types";
 
 /**
  * Speaking step. Two tries, then the story continues. "Not heard" is never a
  * mistake and does not use a try. "No mic" is available while the step is
  * unresolved and never blocks; once passed or out of tries, only Continue is
- * offered. The review event is recorded as soon as the verdict is given.
+ * offered. The review event is recorded as soon as the verdict is given, and
+ * the attempt is persisted at the same time so a reload cannot refund a try or
+ * record the event twice.
  * Only tone 1 is assessed (M1.4); other tones and modes any/burst accept any voice.
  */
-export function SpeakStep({ step, lesson, onDone, onSignal }: StepProps<SpeakStepData>) {
+export function SpeakStep({
+  step,
+  lesson,
+  stepKey = "",
+  onDone,
+  onSignal,
+}: StepProps<SpeakStepData>) {
   const item = lesson.items.find((candidate) => candidate.id === step.item);
   const maxTries = step.max_tries;
-  const [phase, setPhase] = useState<SpeakPhase>("idle");
-  const [triesUsed, setTriesUsed] = useState(0);
-  const [message, setMessage] = useState<string | null>(null);
+  const [restored] = useState<SpeakAttempt | null>(() => loadSpeakAttempt(stepKey));
+  const [phase, setPhase] = useState<SpeakPhase>(restored?.phase ?? "idle");
+  const [triesUsed, setTriesUsed] = useState(restored?.triesUsed ?? 0);
+  const [message, setMessage] = useState<string | null>(restored?.message ?? null);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -60,6 +73,8 @@ export function SpeakStep({ step, lesson, onDone, onSignal }: StepProps<SpeakSte
   const itemId = item.id;
 
   function finish(passed: boolean) {
+    // The step is done: forget the attempt so a later visit starts fresh.
+    clearSpeakAttempt();
     onDone({ effect: step.on_pass, passed });
   }
 
@@ -76,6 +91,11 @@ export function SpeakStep({ step, lesson, onDone, onSignal }: StepProps<SpeakSte
         ? analyzeTone1Recording(recording.samples, recording.sampleRate, loadPitchRange()).verdict
         : "pass";
       const decision = decideSpeakOutcome(verdict, triesUsed, maxTries);
+      const nextMessage = speakFeedbackMessage(verdict, decision, hint, assessed);
+      // Persist the attempt at verdict time: a reload before Continue restores
+      // these tries and this verdict instead of offering a new attempt.
+      const attempt = attemptForVerdict(stepKey, verdict, decision, nextMessage);
+      if (attempt) saveSpeakAttempt(attempt);
       setTriesUsed(decision.triesUsed);
       // Record the review event at verdict time so a reload before Continue cannot lose it.
       if (decision.rating) {
@@ -84,16 +104,7 @@ export function SpeakStep({ step, lesson, onDone, onSignal }: StepProps<SpeakSte
       // Backdrop reaction at verdict time: pass beeps and opens, a miss nudges, exhaustion opens anyway.
       if (decision.signal) onSignal?.(decision.signal);
       setPhase(decision.phase);
-
-      if (decision.phase === "passed") {
-        setMessage(assessed ? "High and flat: that is tone 1." : "Heard you. The story goes on.");
-      } else if (decision.phase === "exhausted") {
-        setMessage("No worries, the story continues.");
-      } else if (verdict === "not_heard") {
-        setMessage("I did not hear you. That is not a mistake: try again, or use No mic.");
-      } else {
-        setMessage(hint);
-      }
+      setMessage(nextMessage);
     } catch (error) {
       if (!mounted.current) return;
       setPhase("mic_error");
