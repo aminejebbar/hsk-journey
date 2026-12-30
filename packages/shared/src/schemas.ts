@@ -104,7 +104,16 @@ export const TraceStepSchema = z.object({
   type: z.literal("trace"),
   shape: TraceShapeSchema,
   audio: z.array(AudioIdSchema).min(1),
+  /** Shown above the pad, e.g. "Trace the low line. Tap mǎ to hear it while you draw." */
+  instruction: z.string().min(1).optional(),
+  /** Small hint under the pad. */
   tip: z.string().min(1).optional(),
+  feedback: z
+    .object({
+      right: z.string().min(1).optional(),
+      wrong: z.string().min(1).optional(),
+    })
+    .optional(),
 });
 
 export const SpeakStepSchema = z.object({
@@ -112,6 +121,8 @@ export const SpeakStepSchema = z.object({
   item: ItemIdSchema,
   mode: SpeakModeSchema,
   max_tries: z.number().int().min(1).max(5).default(2),
+  /** Shown above the pinyin, e.g. "Say mā. Keep it high and flat." */
+  instruction: z.string().min(1).optional(),
   hint: z.string().min(1).optional(),
   /** Name of an effect the scene reacts with when the try passes, e.g. `open_gate`. */
   on_pass: z.string().min(1).optional(),
@@ -157,10 +168,32 @@ export const DragStepSchema = z.object({
   goal: z.string().min(1),
 });
 
+/**
+ * One review exercise: a full step of a type the review can run (listen and
+ * choose, trace, speak). Each exercise carries its own feedback, so the review
+ * needs no separate content.
+ */
+export const ReviewExerciseSchema = z.discriminatedUnion("type", [
+  ListenChooseStepSchema,
+  TraceStepSchema,
+  SpeakStepSchema,
+]);
+export type ReviewExercise = z.infer<typeof ReviewExerciseSchema>;
+
 export const ReviewStepSchema = z.object({
   type: z.literal("review"),
   min: z.number().int().positive().default(4),
   max: z.number().int().positive().default(8),
+  /** Exercise pool; the component runs up to `max` of them in a shuffled order. */
+  exercises: z.array(ReviewExerciseSchema).min(1).optional(),
+});
+
+/** Short end-of-block card: one or two sentences that sum up what was learned. */
+export const RecapStepSchema = z.object({
+  type: z.literal("recap"),
+  title: z.string().min(1).optional(),
+  text: z.string().min(1),
+  continue_label: z.string().min(1).optional(),
 });
 
 export const PassportStepSchema = z.object({
@@ -181,6 +214,7 @@ export const StepSchema = z.discriminatedUnion("type", [
   DragStepSchema,
   ReviewStepSchema,
   PassportStepSchema,
+  RecapStepSchema,
 ]);
 export type Step = z.infer<typeof StepSchema>;
 export type StepType = Step["type"];
@@ -196,6 +230,7 @@ export type TapStep = z.infer<typeof TapStepSchema>;
 export type DragStep = z.infer<typeof DragStepSchema>;
 export type ReviewStep = z.infer<typeof ReviewStepSchema>;
 export type PassportStep = z.infer<typeof PassportStepSchema>;
+export type RecapStep = z.infer<typeof RecapStepSchema>;
 
 export const SceneSchema = z.object({
   id: SceneIdSchema,

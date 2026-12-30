@@ -6,6 +6,9 @@ import { saveCursor } from "../engine/progress";
 import { SceneEngine } from "../engine/SceneEngine";
 import { CalibrateStep, CalibrateStepActions } from "./CalibrateStep";
 import { ListenChooseStep } from "./ListenChooseStep";
+import { PassportStep } from "./PassportStep";
+import { RecapStep } from "./RecapStep";
+import { ReviewStep } from "./ReviewStep";
 import { SayStep } from "./SayStep";
 import { SpeakStep } from "./SpeakStep";
 import { TraceStep } from "./TraceStep";
@@ -472,5 +475,124 @@ describe("listen and choose step", () => {
     expect(html).toContain("Tone 1 — high and flat");
     expect(html).not.toContain("mā");
     expect(html).not.toContain("pinyin-tone-");
+  });
+});
+
+describe("recap, review and passport steps", () => {
+  it("renders the recap card with its title, text and continue label", () => {
+    const html = text(
+      renderToString(
+        <RecapStep
+          step={{
+            type: "recap",
+            title: "Block 2 recap",
+            text: "Pinyin writes the sounds; the mark shows the tone.",
+            continue_label: "Go on",
+          }}
+          lesson={lesson}
+          onDone={noop}
+        />,
+      ),
+    );
+    expect(html).toContain("Block 2 recap");
+    expect(html).toContain("Pinyin writes the sounds; the mark shows the tone.");
+    expect(html).toContain("Go on");
+  });
+
+  it("renders the passport with one stamp per item and a stamp button, no score", () => {
+    const html = text(
+      renderToString(
+        <PassportStep
+          step={{ type: "passport", items: ["a1", "o1"] }}
+          lesson={lesson}
+          stepKey="hsk1-l01:1.14:2"
+          onDone={noop}
+        />,
+      ),
+    );
+    expect(html).toContain("Passport");
+    expect(html).toContain("ā");
+    expect(html).toContain("ō");
+    expect(html).toContain("Stamp my passport");
+    expect(html).not.toContain("score");
+    expect(html).not.toContain("Stamped");
+  });
+
+  it("renders the review as a numbered series of exercise steps", () => {
+    const html = text(
+      renderToString(
+        <ReviewStep
+          step={{
+            type: "review",
+            min: 4,
+            max: 8,
+            exercises: [
+              {
+                type: "trace",
+                shape: "dip",
+                audio: ["a1"],
+                instruction: "Trace the low line.",
+                feedback: { right: "Low and steady.", wrong: "Go down, stay low." },
+              },
+            ],
+          }}
+          lesson={lesson}
+          stepKey="hsk1-l01:1.14:1"
+          onDone={noop}
+        />,
+      ),
+    );
+    expect(html).toContain("Review 1 of 1");
+    expect(html).toContain("Trace the low line.");
+    expect(html).toContain("trace-pad");
+  });
+
+  it("renders a review with no exercises as a card that can be continued", () => {
+    const html = text(
+      renderToString(
+        <ReviewStep step={{ type: "review", min: 4, max: 8 }} lesson={lesson} onDone={noop} />,
+      ),
+    );
+    expect(html).toContain("This review has no exercises yet.");
+    expect(html).toContain("Continue");
+  });
+
+  it("shows the trace instruction and feedback from the step when given", () => {
+    const html = text(
+      renderToString(
+        <TraceStep
+          step={{
+            type: "trace",
+            shape: "flat",
+            audio: ["a1"],
+            instruction: "Trace the flat line. Tap ā to hear it while you draw.",
+          }}
+          lesson={lesson}
+          onDone={noop}
+        />,
+      ),
+    );
+    expect(html).toContain("Trace the flat line. Tap ā to hear it while you draw.");
+    expect(html).not.toContain("Trace the line while the sound plays.");
+  });
+
+  it("shows the speak instruction from the step when given", () => {
+    const html = text(
+      renderToString(
+        <SpeakStep
+          step={{
+            type: "speak",
+            item: "a1",
+            mode: "tone",
+            max_tries: 2,
+            instruction: "Say ā. Open your mouth wide and keep it high and flat.",
+          }}
+          lesson={lesson}
+          onDone={noop}
+        />,
+      ),
+    );
+    expect(html).toContain("Say ā. Open your mouth wide and keep it high and flat.");
+    expect(html).not.toContain("Say it out loud");
   });
 });

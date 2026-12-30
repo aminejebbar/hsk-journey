@@ -160,3 +160,48 @@ describe("listen_choose schema", () => {
     expect(StepSchema.safeParse({ ...base, colours: "sometimes" }).success).toBe(false);
   });
 });
+
+describe("review, recap, trace and speak extensions", () => {
+  it("accepts a recap step and a review step with nested exercises", () => {
+    const recap = StepSchema.parse({ type: "recap", text: "You heard tone 1." });
+    expect(recap.type).toBe("recap");
+    const review = StepSchema.parse({
+      type: "review",
+      min: 4,
+      max: 8,
+      exercises: [
+        { type: "listen_choose", prompt_audio: ["a1"], choices: [{ id: "a1" }, { id: "o1" }] },
+        { type: "trace", shape: "dip", audio: ["a1"], feedback: { right: "Low and steady." } },
+        { type: "speak", item: "a1", mode: "tone", instruction: "Say ā." },
+      ],
+    });
+    expect(review.type === "review" && review.exercises).toHaveLength(3);
+  });
+
+  it("rejects a review exercise of an unsupported type", () => {
+    expect(
+      StepSchema.safeParse({
+        type: "review",
+        exercises: [{ type: "passport", items: ["a1"] }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("accepts an instruction on trace and speak steps", () => {
+    const trace = StepSchema.parse({
+      type: "trace",
+      shape: "flat",
+      audio: ["a1"],
+      instruction: "Trace the flat line.",
+      feedback: { right: "Nice and steady.", wrong: "Keep the line level." },
+    });
+    expect(trace.type === "trace" && trace.instruction).toBe("Trace the flat line.");
+    const speak = StepSchema.parse({
+      type: "speak",
+      item: "a1",
+      mode: "tone",
+      instruction: "Say ā.",
+    });
+    expect(speak.type === "speak" && speak.instruction).toBe("Say ā.");
+  });
+});

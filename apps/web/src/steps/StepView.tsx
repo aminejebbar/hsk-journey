@@ -1,6 +1,9 @@
 import type { Lesson, Step } from "@hsk-journey/shared";
 import { CalibrateStep } from "./CalibrateStep";
 import { ListenChooseStep } from "./ListenChooseStep";
+import { PassportStep } from "./PassportStep";
+import { RecapStep } from "./RecapStep";
+import { ReviewStep } from "./ReviewStep";
 import { SayStep } from "./SayStep";
 import { SpeakStep } from "./SpeakStep";
 import { TraceStep } from "./TraceStep";
@@ -35,6 +38,12 @@ export function StepView({ step, lesson, stepKey, onDone, onSignal }: StepViewPr
       return <CalibrateStep step={step} lesson={lesson} onDone={onDone} />;
     case "listen_choose":
       return <ListenChooseStep step={step} lesson={lesson} onDone={onDone} />;
+    case "review":
+      return <ReviewStep step={step} lesson={lesson} stepKey={stepKey} onDone={onDone} />;
+    case "passport":
+      return <PassportStep step={step} lesson={lesson} stepKey={stepKey} onDone={onDone} />;
+    case "recap":
+      return <RecapStep step={step} lesson={lesson} onDone={onDone} />;
     default:
       return (
         <div className="card step-card">
