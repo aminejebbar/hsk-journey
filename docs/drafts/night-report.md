@@ -263,10 +263,43 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 - Skip clears any previously saved calibrated range (skipped = contour-only). "Restart lesson" also clears the calibrated range so calibration is redone.
 - Progress key is now `hsk-journey:progress:v2`; the old v1 cursor is intentionally ignored.
 
+## Follow-up (2026-12-30): calibration asked once + interactive gate animation
+
+**1. Calibration is asked only once, at first start**
+- `apps/web/src/audio/calibration.ts`: calibration state (`unresolved` / `completed` / `skipped`) stored under `hsk-journey:calibration:v1`, plus `isCalibrationResolved`, `completeCalibration`, `skipCalibration`, `resetCalibration` (reusable for a future "Recalibrate" setting; no settings screen yet).
+- `apps/web/src/engine/calibrationGate.ts`: `applyCalibrationGate(lesson, cursor, resolved)` keeps the player on the calibration scene while unresolved and skips calibration scenes once resolved. Scene 1.2 stays in `content/chapter-01/lesson-01.json`.
+- `SceneEngine.tsx`: uses the gate for the initial cursor, every render and scene transitions. "Restart lesson" clears only the cursor and gate animation, never the range or calibration state. Dev-only "Reset calibration" button (`import.meta.env.DEV`) resets calibration and returns to scene 1.2; it is stripped from the production bundle (checked: 0 occurrences in `dist/assets/*.js`).
+- `CalibrateStep.tsx` calls `completeCalibration(range)` on success and `skipCalibration()` on Skip.
+
+**2. Interactive car + barrier in scene 1.3 (early polish exception, noted in `docs/DECISIONS.md`)**
+- `gateAnimation.ts`: pure state machine `arriving → waiting → (not_yet → waiting | opening → departed)` with timings (arrival 900 ms, not_yet 700 ms, opening 1700 ms) and zero durations for reduced motion.
+- `SceneBackdrop.tsx`: inline SVG (300×200 viewBox) with gate posts, hinged barrier arm, signal light and an original car; `data-phase` drives CSS animations in `base.css`. Car arrives, waits, nudges on a miss, drives off through the open barrier on pass/No mic/exhausted. Light red → amber on miss → green when opening.
+- `SceneEngine.tsx`: `StepSignal` (`pass` / `miss` / `open_anyway`) emitted by `SpeakStep` at verdict time (via `speakFlow.ts` decision); `playBeep()` (Web Audio 880 Hz sine, `audio/beep.ts`) on pass only. Barrier opens only at pass / No mic / second miss; the scene-complete card waits while `opening` ("The barrier is opening…" interim card, input not blocked); `prefers-reduced-motion` is respected via `usePrefersReducedMotion` + zero timers + CSS media query.
+- `progress.ts`: cursor also stores the finished-scene `effect`, so a reload after completion keeps the gate open and the car gone.
+- `base.css`: `.scene-header` now wraps so the phone-width layout no longer overflows (found by a real 375 px screenshot: header buttons were pushing the page wider than the viewport; fixed, re-measured `scrollWidth 375`).
+
+**Verification (real browser this time)**
+- `pnpm check`: **96 tests pass** (was 66: +5 calibration state, +8 calibration gate, +6 gate animation, +2 beep, +6 scene/gate render states, +1 progress effect, updated speak flow signals, +2 geometry/car). `pnpm build` OK (105.44 kB gzip JS; "Reset calibration" absent from the bundle).
+- Headless Edge (installed on the machine, no new dependency) driven over CDP at 375×800 against `pnpm dev`:
+  - First start: scene 1.2 say step, no horizontal overflow (`scrollWidth - innerWidth = 0`); Continue → calibrate step with 3 prompts, privacy sentence, "Take 1 of 3", Start calibration/Skip.
+  - Fake microphone (steady 220 Hz WAV, `--use-fake-device-for-media-stream`): three takes recorded through the real `getUserMedia` + AudioWorklet + pitchy pipeline → "Saved your comfortable range.", `calibration = "completed"`, range saved (`low ≈ high ≈ 13.65` st, constant pitch); Continue → scene 1.3, car parked at closed barrier.
+  - Speak "Say it" with the steady 220 Hz input → "High and flat: that is tone 1.", tries 2 of 2, **No mic hidden**, gate phase `opening` at the verdict, then `departed`; Continue → complete card. An AudioContext counter showed one extra context for the beep on pass (not on miss/exhausted).
+  - Wrong tone (rising sweep WAV, calibration skipped): 1st try → "Hold the note…", tries 1 of 2, phase `not_yet` (amber light, barrier closed), Try again + No mic shown; after ~0.7 s back to `waiting`; 2nd try → "No worries, the story continues.", tries 0 of 2, phase `opening` → `departed`, Continue → complete card.
+  - Reload after completion: stays on "Scene 1.3 complete" with `data-phase="departed"`, `data-open="true"`.
+  - "Restart lesson" with skipped calibration → scene 1.3 (not 1.2), calibration still `skipped`; dev "Reset calibration" → scene 1.2, calibration cleared.
+  - Visual screenshots inspected for: first start (375 px, no overflow), scene 1.3 waiting (car parked left of the closed barrier, barrier attached to left post), pass verdict (barrier lifting, green light), wrong tone (amber light, closed), complete (barrier open, car gone).
+
+**What was still not verified**
+- Real human voice recordings and real phones (iPhone Safari, Android Chrome): the fake microphone is a synthetic sine, so thresholds on real voices and iOS audio unlock remain untested.
+- The beep was not heard: verified only by code path, unit test and AudioContext creation count.
+- `prefers-reduced-motion` was not emulated in the browser (covered by unit tests on durations/reducer and the CSS media query only).
+- A trusted click on "Say it" was needed for the first microphone capture; real users click natively, so this is a harness detail.
+
 ## Decisions to confirm
 - **Voice thresholds** in `packages/voice/src/config.ts` are starting values; tune with real recordings before beta (M5.1).
 - **Other tones**: `speak` steps in `tone` mode for tones 2–4, and modes `any`/`burst`, accept any voice input for now (no assessment). Documented in code and here; real tone 2–4 analysis is M3.3.
-- **Calibration scene 1.2** is now in the content (three takes). Skipping clears any saved range and leaves the contour-only check, without asking again at the tone step. "Restart lesson" clears the cursor and the range so calibration can be redone.
+- **Calibration scene 1.2** is in the content (three takes) and is shown only on first start. Completing or skipping persists a calibration state; after that, scene 1.2 is never shown again (reload, "Restart lesson"). Skipping clears any saved range and leaves the contour-only check. "Restart lesson" clears only the cursor, never the range or the state. The dev-only "Reset calibration" button clears both and returns to 1.2; a real "Recalibrate" setting comes later (see `docs/DECISIONS.md`).
+- **Gate and car animation** (scene 1.3) is an approved early polish exception, isolated in `SceneBackdrop` + `gateAnimation.ts`; see `docs/DECISIONS.md`.
 - **Gate behaviour**: the gate opens whenever the speak step completes (pass, No mic, or after two tries). The pass message differs; nothing blocks.
 - **Resume storage** stays `localStorage` (`hsk-journey:progress:v2`; v1 cursors at 1.3 are ignored on purpose); the event log uses IndexedDB (`hsk-journey` / `events`). Moving the cursor and the calibrated range to IndexedDB is left for M1.5 completion.
 - **Markdown excluded from Prettier** (carried from M0.1); night report and docs are not auto-formatted.
@@ -299,8 +332,8 @@ Run with `pnpm dev` on `http://localhost:5173` (Chrome or Edge recommended; micr
 1. The app opens on **Scene 1.2**: Tuántuan says "Say aaa normally, then a bit higher, then a bit lower." Click **Continue**.
 2. Calibrate step shows the three prompts, "Take 1 of 3: Say aaa normally", the privacy sentence "Your voice is analysed on your device and never sent." and the buttons **Start calibration** / **Skip**.
 3. Click **Start calibration**, allow the microphone, say "aaa" at a normal pitch → the step moves to "Take 2 of 3: then a bit higher". Say a higher "aaa" → "Take 3 of 3: then a bit lower". Say a lower "aaa" → "Saved your comfortable range." → **Continue**.
-4. Retry path: click **Restart lesson** (top right of the scene) to redo 1.2, start calibration and stay silent on take 1 → "I could not hear enough voice. Try again, or skip." and the same prompt stays; **Try again** works and **Skip** is still available.
-5. Skip path: click **Skip** → moves to 1.3; no calibrated range is stored and the tone step does not ask again.
+4. Retry path: start calibration and stay silent on take 1 → "I could not hear enough voice. Try again, or skip." and the same prompt stays; **Try again** works and **Skip** is still available. (To redo 1.2 later, use the dev-only **Reset calibration** button; **Restart lesson** keeps the calibration state and goes straight to 1.3.)
+5. Skip path: click **Skip** → moves to 1.3; no calibrated range is stored and the tone step does not ask again. Reload and "Restart lesson" both keep 1.3 without 1.2.
 6. Scene 1.3 opens on Tuántuan's line "High and flat, like that beep." with the security gate closed (barrier down, light red).
 7. Click **Continue** → trace step shows three tone-coloured letters `ā ō ē` and a dashed horizontal guide.
 8. Click `ā` → `a1.m4a` plays. Click `ō` → `o1.m4a` plays. Click `ē` → `e1.m4a` plays.
@@ -315,17 +348,19 @@ Run with `pnpm dev` on `http://localhost:5173` (Chrome or Edge recommended; micr
 17. DevTools → Application → IndexedDB → `hsk-journey` → `events`: review and progress events appear after steps 11/13/14.
 18. Gate check: resize the window to phone width (e.g. 375 px in DevTools device mode). The barrier stays attached to the left post when closed and open, and the opened barrier is fully visible (not clipped at the top).
 19. After a pass or after the second miss, **No mic** is no longer shown (only Continue). The review event is already in IndexedDB at that moment: reload before clicking Continue and check the event is still there once.
-20. A 1.3 cursor saved by the previous build (localStorage key `hsk-journey:progress:v1`) must be ignored: the app opens on 1.2. **Restart lesson** at any time brings you back to 1.2 and clears the calibrated range.
+20. A 1.3 cursor saved by the previous build (localStorage key `hsk-journey:progress:v1`) must be ignored: the app opens on 1.2 on first start. **Restart lesson** keeps the calibration state (scene 1.2 is not shown again); the dev-only **Reset calibration** button brings you back to 1.2 and clears the range.
+21. Gate animation: when 1.3 starts the car drives up to the closed barrier (red light) and waits. Wrong tone → amber light and a small car nudge, barrier stays closed. Correct tone → beep, green light, barrier lifts, car drives away. "No mic" or second miss → barrier opens and the car leaves without a beep. Reload after completion → gate open, car gone, complete card.
 
 ## Known bugs and limitations
-- **Not exercised in a real browser by the agent**: clicks, pointer drawing, audio playback, microphone capture, IndexedDB and resume were only verified by unit tests, server-side rendering, build and HTTP probes. Bugs may remain in real interaction.
+- **Real human voice and real phones**: the browser runs used a synthetic sine fake microphone in headless Edge at 375 px; thresholds on real voices, iPhone Safari, Android Chrome and iOS audio unlock are still untested.
+- **Beep not heard**: the Web Audio beep is covered by unit tests and an AudioContext creation count, not by listening.
+- **`prefers-reduced-motion` not emulated in the browser**: covered by unit tests and the CSS media query only.
 - **Tone thresholds are unvalidated**: `VOICE_CONFIG.tone1` values (3 st range, 1.5 st drift, 250 ms) are educated guesses; real voices may be rejected or accepted wrongly.
 - **Tones 2–4 and `any`/`burst` modes accept any voice** (no assessment yet).
 - **Contour-only when calibration is skipped**: a low flat hum (e.g. 100 Hz) still passes tone 1 if the player skipped scene 1.2 or calibration is unavailable (no microphone); with a calibrated range it is rejected as `too_low` (tested with a 100 Hz sine).
-- **Calibration takes are not tested with a real microphone**: the 3-take loop, retry-on-silence and Skip paths live in the component and were only checked by render tests and pure range tests.
 - **Missing audio in dev returns `index.html`** (Vite SPA fallback), surfacing as a generic audio error rather than a 404.
-- **Resume cursor and calibrated range in `localStorage`**, not IndexedDB yet (M1.5 partial).
-- **Bundle**: 104.04 kB gzip JS (budget 250 kB), includes React and Zod.
+- **Resume cursor, calibrated range and calibration state in `localStorage`**, not IndexedDB yet (M1.5 partial).
+- **Bundle**: 105.44 kB gzip JS (budget 250 kB), includes React and Zod.
 - **Node 24 + pnpm 12 + TypeScript 6.0.3** pinned; `typescript-eslint` 8.79 does not support TypeScript 7 yet.
 
 ## Next steps
