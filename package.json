@@ -13,8 +13,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r --if-present run typecheck",
+    "typecheck:scripts": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test"
+    "content:check": "node scripts/validate-content.ts",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm typecheck:scripts && pnpm test && pnpm content:check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

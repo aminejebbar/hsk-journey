@@ -10,7 +10,7 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 | --- | --- | --- |
 | 1 | M0.3 React + Vite shell, theme tokens, tone colours | done |
 | 2 | M0.4 Zod schemas for lessons, items, events | done |
-| 3 | M0.5 Content validator and audio check in `pnpm check` and CI | not started |
+| 3 | M0.5 Content validator and audio check in `pnpm check` and CI | done |
 | 4 | M1.1 Data-driven scene engine | not started |
 | 5 | M1.2 `say`, `trace`, `speak` steps and No mic | not started |
 | 6 | M1.3 Audio player and fetch script integration | not started |
@@ -65,6 +65,30 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 - `tone` on an item is optional (words may carry several tones); `pinyin` and `spoken` stay required.
 - Extra unknown keys on steps are stripped by Zod rather than rejected; only an unknown `type` fails. Tighten later if content authors want strictness.
 
+## Phase 3 — M0.5 Content validator and audio check in `pnpm check` and CI
+
+**What was done**
+- `scripts/content-checks.ts`: pure checks — manifest structure (duplicate ids, file name matches id, url rules) and lesson cross-references (duplicate item/scene ids, `speak.item` and `passport.items` exist, every item/step audio id is in the manifest and not `to_record`).
+- `scripts/validate-content.ts` (run by `pnpm content:check` with Node 24 native TypeScript): parses every `content/chapter-*/lesson-*.json` with `LessonSchema`, runs the pure checks, and verifies every manifest entry that has a url has a non-empty file in `apps/web/public/audio/zh/`. Prints `Content OK: 1 lesson(s), 1 scene(s), 3 item(s); 74 audio file(s) present, 3 still to record.`
+- `scripts/content-checks.test.ts`: 6 tests (manifest checks, lesson checks, missing manifest).
+- Root `tsconfig.json` for `scripts/` + `typecheck:scripts` script; `pnpm check` is now `lint → format:check → typecheck → typecheck:scripts → test → content:check`.
+- CI: added `node scripts/fetch-audio.mjs` before `pnpm check` (audio files are gitignored, so CI downloads them; 74 files, 3 `to_record`).
+
+**Why**
+- N8: an invalid lesson or a missing audio file must fail the build. Running the check in `pnpm check` and CI makes it impossible to merge broken content.
+
+**How to test**
+- `node scripts/fetch-audio.mjs` then `pnpm check` → `Content OK ...`.
+- Negative test done: a temporary `lesson-99.json` with an unknown step type made `node scripts/validate-content.ts` exit 1 with the Zod discriminator error; file removed afterwards.
+
+**What is untested**
+- CI step downloading the audio from GitHub has not run yet at the time of writing (pushed right after this phase); to confirm in the Actions run.
+- Audio files are only checked for presence and non-empty size, not for decodability.
+
+**Assumptions / decisions**
+- `to_record` manifest entries are allowed to have no file (they are the "still to record" list) but fail validation if a lesson references them.
+- A missing audio file fails `content:check` with a hint to run `node scripts/fetch-audio.mjs`; a fresh clone must fetch audio before `pnpm check` passes.
+
 ## Decisions to confirm
 - (none yet beyond the assumptions above)
 
@@ -72,4 +96,4 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 - None so far.
 
 ## Next steps
-- Phase 3: content validator and audio check in `pnpm check` and CI.
+- Phase 4: data-driven scene engine (M1.1).
