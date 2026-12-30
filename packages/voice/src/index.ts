@@ -1,2 +1,18 @@
-// Placeholder package created in M0.1. Pitch and tone analysis arrive in M1.4 and M3.3.
-export {};
+export { VOICE_CONFIG, type VoiceConfig } from "./config.ts";
+export { extractPitchFrames, rms, type PitchFrame } from "./pitch.ts";
+export {
+  calibrateRange,
+  classifyTone,
+  hzToSemitone,
+  positionInRange,
+  summarizeContour,
+  voicedSamples,
+  type AdjustReason,
+  type ClassifyOptions,
+  type ContourStats,
+  type PitchRange,
+  type ToneNumber,
+  type ToneResult,
+  type Verdict,
+  type VoicedSample,
+} from "./tone.ts";
