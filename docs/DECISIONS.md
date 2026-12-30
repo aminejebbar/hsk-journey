@@ -53,7 +53,7 @@ The main source has no `a3` or `o4`, both needed in lesson 1. The second source 
 - Scene backgrounds follow the script settings: `arrivals_hall`, `security_gate` (1.4, gate opens on the assessed tone-1 pass), `passport_queue`, `low_barrier`, `passport_control`, `baggage_hall`, `baggage_carousel`, `phone_by_exit`, `exit`. Backgrounds without dedicated art render nothing instead of an empty placeholder box.
 - 1.1.1 "Tap to land" is not a separate step: the app shell already unlocks audio on the first pointer down (and every Continue tap does it too).
 - The privacy sentence of 1.2 is a Tuántuan say step before calibration; `CalibrateStep` also keeps its own muted line.
-- Block recaps are `recap` steps at the end of scenes 1.2, 1.5, 1.8, 1.11 and 1.14. Because scene 1.2 is skipped once calibration is resolved, the block 1 recap is only shown on first start.
+- Block recaps are `recap` steps: the block 1 recap opens scene 1.3 (at the end of 1.2 it would never be shown, because resolving calibration inside 1.2 makes the gate skip the rest of that scene), and blocks 2 to 5 recap at the end of scenes 1.5, 1.8, 1.11 and 1.14.
 
 ### Audio: approved source only, missing clip skipped
 - `ma1`–`ma5` were added to `content/chapter-01/audio-manifest.json` from the approved source (`carr-engineering/shenzhen-mandarin-audio`, folder `mandarin_syllables_voice1_aac_48k/`, source data.gov.tw 5961) and downloaded with `node scripts/fetch-audio.mjs`.
@@ -69,6 +69,7 @@ The main source has no `a3` or `o4`, both needed in lesson 1. The second source 
 
 ### Calibration gate
 - Scene 1.2 stays in the content. On first start the lesson now opens on scene 1.1 and reaches calibration naturally; a cursor on the calibration scene stays, and an old cursor past calibration is pulled back to 1.2. Once calibration is completed or skipped, scene 1.2 is skipped as before.
+- `playAudio` ignores an `AbortError` raised when a sound is interrupted before it started (for example Play then a quick answer), so an interruption no longer shows "Audio could not be played".
 
 ### Review and passport
 - The review step lists its 6 exercises in the lesson JSON (by ear, with marks, trace, say, word, vowel). They run in a shuffled order, one after the other, with the normal step components. The SRS missed-item queue does not exist on `main` yet, so the queue-first ordering is not implemented; a queue can later be passed as preferred indices without changing the component.

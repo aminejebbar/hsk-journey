@@ -57,7 +57,8 @@ describe("scene engine calibration and gate states", () => {
     saveCursor({ lessonId: "hsk1-l01", sceneId: "1.2", stepIndex: 0 });
     const html = text(renderToString(<SceneEngine lesson={lesson} />));
     expect(html).toContain("Scene 1.3");
-    expect(html).toContain("Pinyin writes Mandarin sounds with Latin letters.");
+    expect(html).toContain("Block 1 recap");
+    expect(html).toContain("You met Tuántuan and unlocked the sound.");
     expect(html).not.toContain("Scene 1.2");
   });
 
