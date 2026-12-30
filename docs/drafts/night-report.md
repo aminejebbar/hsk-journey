@@ -9,7 +9,7 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 | Phase | Task | Status |
 | --- | --- | --- |
 | 1 | M0.3 React + Vite shell, theme tokens, tone colours | done |
-| 2 | M0.4 Zod schemas for lessons, items, events | not started |
+| 2 | M0.4 Zod schemas for lessons, items, events | done |
 | 3 | M0.5 Content validator and audio check in `pnpm check` and CI | not started |
 | 4 | M1.1 Data-driven scene engine | not started |
 | 5 | M1.2 `say`, `trace`, `speak` steps and No mic | not started |
@@ -43,11 +43,33 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 - Dark mode tokens added even though not required (reversible, pure tokens).
 - Tone legend is a placeholder; it will be replaced by the scene UI.
 
+## Phase 2 — M0.4 Zod schemas for lessons, items, events
+
+**What was done**
+- `packages/shared/src/schemas.ts`: Zod 4 schemas for items, all twelve step types (`say`, `calibrate`, `listen_choose`, `trace`, `speak`, `input`, `build`, `sort`, `tap`, `drag`, `review`, `passport`), scenes, lessons, and sync events (`review` / `progress`, batch capped at 500). Unknown step types fail validation.
+- `packages/shared/src/index.ts` re-exports everything; `packages/shared/package.json` exposes `exports: { ".": "./src/index.ts" }` so apps and scripts import the TypeScript source directly (Vite, tsc and Node 24 all handle it).
+- `tsconfig.base.json`: `allowImportingTsExtensions` enabled so relative imports can carry `.ts` (needed by Node 24 native TypeScript for the validator script).
+- `packages/shared/src/schemas.test.ts`: 7 tests (valid lesson, `max_tries` default, unknown step type rejected, bad tone/scene id rejected, event batch accepted, bad rating/uuid/timestamp rejected, empty batch rejected).
+
+**Why**
+- The same schemas validate content in CI, guard API input later, and type the client.
+
+**How to test**
+- `pnpm check` → 7 tests pass.
+- `node --input-type=module -e "import {readFileSync} from 'node:fs'; import {LessonSchema} from './packages/shared/src/index.ts'; console.log(LessonSchema.parse(JSON.parse(readFileSync('content/chapter-01/lesson-01.json','utf8'))).lesson_id)"` → prints `hsk1-l01` (the real lesson validates).
+
+**What is untested**
+- API-side parsing (no API yet).
+
+**Assumptions / decisions**
+- `tone` on an item is optional (words may carry several tones); `pinyin` and `spoken` stay required.
+- Extra unknown keys on steps are stripped by Zod rather than rejected; only an unknown `type` fails. Tighten later if content authors want strictness.
+
 ## Decisions to confirm
-- (none yet beyond the Phase 1 assumptions above)
+- (none yet beyond the assumptions above)
 
 ## Known bugs
 - None so far.
 
 ## Next steps
-- Phase 2: Zod schemas in `packages/shared`.
+- Phase 3: content validator and audio check in `pnpm check` and CI.
