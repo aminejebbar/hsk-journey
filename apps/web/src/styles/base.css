@@ -126,49 +126,47 @@ button:disabled {
 
 .backdrop-gate {
   display: flex;
-  align-items: flex-end;
   justify-content: center;
-  gap: var(--space-6);
-  padding-bottom: var(--space-4);
+  height: auto;
+  padding: var(--space-2) 0;
+}
+
+.gate {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+}
+
+.gate-ground {
+  stroke: var(--color-border);
+  stroke-width: 4;
+  stroke-linecap: round;
 }
 
 .gate-post {
-  width: var(--space-3);
-  height: 6rem;
-  background: var(--color-border);
-  border-radius: var(--radius-sm);
+  fill: var(--color-border);
 }
 
-.gate-barrier {
-  position: absolute;
-  left: 22%;
-  right: 22%;
-  bottom: calc(var(--space-4) + 2.75rem);
-  height: var(--space-2);
-  background: var(--color-accent);
-  border-radius: var(--radius-pill);
-  transform-origin: left center;
+.gate-arm {
+  fill: var(--color-accent);
+  /* Hinge = left post (see gateGeometry.ts); view-box units keep it attached at any width. */
+  transform-box: view-box;
+  transform-origin: 66px 136px;
   transition: transform 0.6s ease;
 }
 
-.backdrop-gate[data-open="true"] .gate-barrier {
-  transform: rotate(-75deg);
+.backdrop-gate[data-open="true"] .gate-arm {
+  transform: rotate(-50deg);
 }
 
 .gate-light {
-  position: absolute;
-  top: var(--space-3);
-  left: 50%;
-  width: var(--space-3);
-  height: var(--space-3);
-  margin-left: calc(var(--space-3) / -2);
-  border-radius: 50%;
-  background: var(--color-accent);
-  transition: background 0.6s ease;
+  fill: var(--color-accent);
+  transition: fill 0.6s ease;
 }
 
 .backdrop-gate[data-open="true"] .gate-light {
-  background: var(--color-success);
+  fill: var(--color-success);
 }
 
 /* ---------------------------------- Steps --------------------------------- */
