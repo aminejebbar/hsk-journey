@@ -1,5 +1,6 @@
 # Decisions and open points
 
+
 ## Script issues to fix before building
 | # | Scene | Problem | Proposed fix |
 | --- | --- | --- | --- |
@@ -76,37 +77,6 @@ The main source has no `a3` or `o4`, both needed in lesson 1. The second source 
 ### Validation
 - `scripts/content-checks.ts` now collects audio ids inside review exercises, checks nested `speak` items, and checks that every `listen_choose` with feedback explains every answer: a right message per prompt and a wrong message for every (heard, chose) pair. With `colours: after_answer` or `never`, every choice must carry a mark-free label.
 
-## Lesson 1 playable (2026-12-30, PR: lesson content)
-
-### Lesson 1 JSON built from the rewritten script
-- `content/chapter-01/lesson-01.json` now follows `docs/script/chapter-01.md` (Lesson 1, script v2): 14 scenes (1.1–1.14), 70 steps, 10 items (`a1`, `o1`, `e1`, `ma1`–`ma5`, `ma1_ma5`, `ba4_ba5`). Version bumped to 2.
-- Scene backgrounds follow the script settings: `arrivals_hall`, `security_gate` (1.4, gate opens on the assessed tone-1 pass), `passport_queue`, `low_barrier`, `passport_control`, `baggage_hall`, `baggage_carousel`, `phone_by_exit`, `exit`. Backgrounds without dedicated art render nothing instead of an empty placeholder box.
-- 1.1.1 "Tap to land" is not a separate step: the app shell already unlocks audio on the first pointer down (and every Continue tap does it too).
-- The privacy sentence of 1.2 is a Tuántuan say step before calibration; `CalibrateStep` also keeps its own muted line.
-- Block recaps are `recap` steps at the end of scenes 1.2, 1.5, 1.8, 1.11 and 1.14. Because scene 1.2 is skipped once calibration is resolved, the block 1 recap is only shown on first start.
-
-### Audio: approved source only, missing clip skipped
-- `ma1`–`ma5` were added to `content/chapter-01/audio-manifest.json` from the approved source (`carr-engineering/shenzhen-mandarin-audio`, folder `mandarin_syllables_voice1_aac_48k/`, source data.gov.tw 5961) and downloaded with `node scripts/fetch-audio.mjs`.
-- `ni3_hao3` (你好) is still `to_record` and no clip exists in the approved sources. Nothing was faked. Steps that need the clip are skipped or lose their Play button, and the learner is never blocked:
-  - 1.1.2 (greeting "你好! Nǐ hǎo! That means hello.") and 1.13.1 ("This is 你好: nǐ hǎo, hello.") stay as text without a Play button.
-  - Skipped: 1.1.6 (say 你好), 1.13.2 ("You hear ní hǎo…"), 1.13.5 ("Who is calling?"), the 你好 speak step of 1.13.6.
-  - The passport omits 你好; the review word exercise offers the two available choices 妈妈 and 爸爸.
-  - The script text of the 1.14 recap and passport still names 你好, ready for when the clip is recorded.
-
-### Assessed and unassessed tones
-- Only tone 1 is assessed (`speak` mode `tone` on `ma1`, `a1`, `e1`). Tones 2, 3, 4 and the neutral tone use mode `any`: the feedback is "Heard you. The story goes on." and never says the tone or word was correct. The tip stays on screen through `hint`/`instruction`.
-- The review's speaking exercise is `ma1`, mode `tone`, two tries, with "No mic" available.
-
-### Calibration gate
-- Scene 1.2 stays in the content. On first start the lesson now opens on scene 1.1 and reaches calibration naturally; a cursor on the calibration scene stays, and an old cursor past calibration is pulled back to 1.2. Once calibration is completed or skipped, scene 1.2 is skipped as before.
-
-### Review and passport
-- The review step lists its 6 exercises in the lesson JSON (by ear, with marks, trace, say, word, vowel). They run in a shuffled order, one after the other, with the normal step components. The SRS missed-item queue does not exist on `main` yet, so the queue-first ordering is not implemented; a queue can later be passed as preferred indices without changing the component.
-- The passport records one review event per item (`skill: listen`, `rating: good`, first exposure) and remembers the stamp per step key so a reload or a replay after "Restart lesson" never records the same items twice. No score.
-
-### Validation
-- `scripts/content-checks.ts` now collects audio ids inside review exercises, checks nested `speak` items, and checks that every `listen_choose` with feedback explains every answer: a right message per prompt and a wrong message for every (heard, chose) pair. With `colours: after_answer` or `never`, every choice must carry a mark-free label.
-
 ## Tuántuan the panda in the app (2026-12-30, early polish exception)
 
 ### Scope and approval
@@ -121,16 +91,16 @@ The main source has no `a3` or `o4`, both needed in lesson 1. The second source 
 - Accessibility: the SVG is `role="img"` with `aria-label="Tuántuan, your panda guide"`.
 - Tests: `apps/web/src/components/Tuantuan.test.tsx` (label, medallion, no caption, tokens only, unique gradient ids) and two `SayStep` render tests (panda shown for Tuántuan, not for another speaker).
 
-## Tuántuan the panda in the app (2026-12-30, early polish exception)
+## Lesson 1 script decisions (2026-12-30, PR #60)
 
-### Scope and approval
-- Tuántuan, the panda guide, now appears next to his speech in every `say` step (`speaker: "tuantuan"`). This is an approved exception to "no UI polish before milestone M8", for the panda only. No other screen or component is restyled.
+### Tone marks hidden until the answer in the ear-only exercise 1.11.2 (approved exception)
+- The shared rules say tone marks stay visible on all pinyin. Dev A approved one exception: in exercise 1.11.2 ("By ear only", choose the tone of `ma` without marks), the tone marks and tone colours are hidden until the learner answers. After the answer, the correct choice is revealed with its mark and colour (`má` for `ma2`), and the wrong-answer feedback names the chosen tone with its mark.
+- Reason: with the marks on screen, the learner can read the tone instead of hearing it. The exercise tests listening only, so the marks would give the answer away.
+- This applies to 1.11.2 only. Exercise 1.10.2 ("With marks") keeps the marks and colours visible, as do all other steps of the lesson. The step schema carries this as `colours: "after_answer"` on the `listen_choose` step (and `"never"` for a fully hidden variant); the other listening steps use `"always"`.
+- The meanings of 麻 and 骂 given in the script stay marked `TODO(native-review)` until a native speaker confirms them.
 
-### Design and implementation
-- The drawing is reused exactly from the official signature design (`Signature.dc.html`): same 400×500 viewBox, shapes, scarf, sprout and 团 medallion. The caption under the panda ("Tuántuan 团团") is not shown: the name already appears as the speaker next to the speech. `support.js`, the `vendor/` folder and the design README were not copied; no dependency was added.
-- One reusable component: `apps/web/src/components/Tuantuan.tsx`. Its SVG gradient id is generated per instance with React `useId()` (sanitised) so several pandas cannot clash.
-- Every colour is a `--tuantuan-*` token in `apps/web/src/styles/tokens.css` holding the exact design values (body `#ffffff` → `#d5e6e3`, dark `#23343a`, ear and scarf `#ff6b4a`, sprout `#1f8a63` / `#8be06a` / `#4fc47a`, eye `#10191d`, mouth `#7a2436`, tongue `#ff8a8f`, scarf tail `#e44d35`, stripe `#ffa68f`, medallion `#ffd15c` and ink `#7a2a12`, shadow `#06382f`, backdrop `#bfeedb`). They are fixed illustration values and are not overridden in dark mode.
-- Layout: at 375 px the panda is 5.5rem wide on the left of the speech; the text column takes the remaining width (`min-width: 0`) and the buttons wrap under the text, so nothing is pushed off screen. From 30rem the panda is 7.5rem wide.
-- Animation is CSS only: gentle breathing on the body, a blink on the eyes and a small wave of the right arm. All three are disabled under `prefers-reduced-motion: reduce`.
-- Accessibility: the SVG is `role="img"` with `aria-label="Tuántuan, your panda guide"`.
-- Tests: `apps/web/src/components/Tuantuan.test.tsx` (label, medallion, no caption, tokens only, unique gradient ids) and two `SayStep` render tests (panda shown for Tuántuan, not for another speaker).
+### Recognition exercises: 6 to 10 rounds, balanced, every wrong choice explained
+- Every `listen_choose` exercise of Lesson 1 now has 6 to 10 rounds (8 rounds for the two four-tone exercises 1.10.2 and 1.11.2). The prompt pool is balanced (each prompt appears the same number of times) and shuffled on every play, so the lesson lasts about 30 minutes as announced.
+- Every possible wrong choice has its own written feedback, explaining the difference (tone shape, vowel mouth shape, or word) and then playing the correct sound and the chosen one. No score is shown and nothing blocks.
+- Tones 2, 3, 4 and the neutral tone are not assessed by the app yet. Their speaking steps say only "Heard you. The story goes on." and never that the tone was correct.
+- No dictation exercise is included in Lesson 1.
