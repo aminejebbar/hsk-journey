@@ -65,6 +65,8 @@ The main source has no `a3` or `o4`, both needed in lesson 1. The second source 
 ### Assessed and unassessed tones
 - Only tone 1 is assessed (`speak` mode `tone` on `ma1`, `a1`, `e1`). Tones 2, 3, 4 and the neutral tone use mode `any`: the feedback is "Heard you. The story goes on." and never says the tone or word was correct. The tip stays on screen through `hint`/`instruction`.
 - The review's speaking exercise is `ma1`, mode `tone`, two tries, with "No mic" available.
+- Unassessed speaking steps (mode `any`) still record a silent speak review event `good` when a voice is heard, as `SpeakStep` already did on `main`. That event only says the learner spoke; it is not a tone verdict. Revisit when tone 2–4 analysis lands (M3.3).
+- `listen_choose` records one silent listen review event per answer: first-try right = `good`, right after a miss in the same exercise = `hard`, wrong = `again` (F6: a mistake enters the review queue). Only when the prompt audio belongs to a lesson item.
 
 ### Calibration gate
 - Scene 1.2 stays in the content. On first start the lesson now opens on scene 1.1 and reaches calibration naturally; a cursor on the calibration scene stays, and an old cursor past calibration is pulled back to 1.2. Once calibration is completed or skipped, scene 1.2 is skipped as before.
@@ -97,6 +99,8 @@ The main source has no `a3` or `o4`, both needed in lesson 1. The second source 
 ### Assessed and unassessed tones
 - Only tone 1 is assessed (`speak` mode `tone` on `ma1`, `a1`, `e1`). Tones 2, 3, 4 and the neutral tone use mode `any`: the feedback is "Heard you. The story goes on." and never says the tone or word was correct. The tip stays on screen through `hint`/`instruction`.
 - The review's speaking exercise is `ma1`, mode `tone`, two tries, with "No mic" available.
+- Unassessed speaking steps (mode `any`) still record a silent speak review event `good` when a voice is heard, as `SpeakStep` already did on `main`. That event only says the learner spoke; it is not a tone verdict. Revisit when tone 2–4 analysis lands (M3.3).
+- `listen_choose` records one silent listen review event per answer: first-try right = `good`, right after a miss in the same exercise = `hard`, wrong = `again` (F6: a mistake enters the review queue). Only when the prompt audio belongs to a lesson item.
 
 ### Calibration gate
 - Scene 1.2 stays in the content. On first start the lesson now opens on scene 1.1 and reaches calibration naturally; a cursor on the calibration scene stays, and an old cursor past calibration is pulled back to 1.2. Once calibration is completed or skipped, scene 1.2 is skipped as before.
