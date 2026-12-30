@@ -27,3 +27,20 @@ The main source has no `a3` or `o4`, both needed in lesson 1. The second source 
 | Q5 | Is a native speaker available for recordings and review? | Not yet |
 | Q6 | Must characters be handwritten from Chapter 3, or only recognised? | Recognised only |
 | Q7 | GitHub handles and which AI agent each developer uses? | To fill in `docs/agents/` |
+
+## Implementation decisions (night run, 2026-12-30)
+
+### Calibration is asked once, at first start
+- Scene 1.2 (calibration) stays in `content/chapter-01/lesson-01.json`; the scene engine decides whether to show it (`apps/web/src/engine/calibrationGate.ts`). Unresolved calibration sends the player to scene 1.2 on first start, even if an old cursor points further.
+- A calibration state is persisted in `localStorage` (`hsk-journey:calibration:v1`): `unresolved` (first start), `completed` or `skipped`. Once completed or skipped, scene 1.2 is never shown again, including after reload and after "Restart lesson".
+- "Restart lesson" clears only the scene cursor and the gate animation state; it does **not** clear the saved pitch range nor the calibration state.
+- Skipping calibration clears any saved range: the tone-1 check then stays contour-only, and the tone step never asks again.
+- There is **no settings screen yet**. The calibration module (`completeCalibration`, `skipCalibration`, `resetCalibration`, `loadCalibrationState`, `isCalibrationResolved`, `loadPitchRange`, `savePitchRange`) stays reusable for a later "Recalibrate" setting. A small "Reset calibration" button, visible only in dev builds (`import.meta.env.DEV`), calls `resetCalibration()` and returns to scene 1.2 for testing.
+- The resume cursor key is `hsk-journey:progress:v2` and now also stores the finished-scene effect (`open_gate`) so a reload on a finished scene keeps the gate open.
+- Voice thresholds are unchanged (`packages/voice/src/config.ts`).
+
+### Car and barrier animation in scene 1.3 (early polish exception)
+- The security gate of scene 1.3 is animated although UI polish is normally deferred to M8. A car drives up to the closed barrier when the scene starts and waits during the dialogue, trace and speak steps. A correct tone gives a short Web Audio beep, the light turns green, the barrier opens and the car drives away. A wrong tone only gives a small "not yet" reaction (amber light, gentle car nudge) and the barrier stays closed. "No mic" or two used tries opens the barrier and lets the car leave without a beep, so the player is never blocked.
+- The barrier never opens before the verdict. The scene-complete card waits for the animation to finish; input is never blocked (Continue is accepted immediately, "Restart lesson" always works). With `prefers-reduced-motion: reduce` timers are zero and CSS animations are disabled, so states jump to their end.
+- The animation is isolated in `apps/web/src/engine/SceneBackdrop.tsx` with `gateAnimation.ts`, `gateGeometry.ts` and CSS in `styles/base.css`: inline SVG and CSS only, original art, colours from theme tokens, beep generated with Web Audio (no audio file, no new dependency). It is driven by the scene `background` name (`security_gate`) and the step `on_pass` effect (`open_gate`) from the lesson JSON, so it can be replaced at M8 without touching the engine.
+- This is an approved exception to "no UI polish before milestone M8" for the scene 1.3 slice. `docs/script/` was not edited.

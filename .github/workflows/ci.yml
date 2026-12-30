@@ -20,4 +20,6 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Audio files are downloaded, not committed; the content check needs them.
+      - run: node scripts/fetch-audio.mjs
       - run: pnpm check

@@ -1,0 +1,357 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-family);
+  font-size: 100%;
+  line-height: var(--line-height);
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.app-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.app-title {
+  font-size: var(--font-size-xl);
+}
+
+.app-subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.button {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-md);
+}
+
+.button-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* ------------------------------- Scene engine ------------------------------ */
+
+.scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.scene-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.scene-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.scene-header .button-row {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.button-small {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.scene-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.backdrop {
+  position: relative;
+  height: 9rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.backdrop-gate {
+  display: flex;
+  justify-content: center;
+  height: auto;
+  padding: var(--space-2) 0;
+}
+
+.gate {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+}
+
+.gate-ground {
+  stroke: var(--color-border);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.gate-post {
+  fill: var(--color-border);
+}
+
+.gate-arm {
+  fill: var(--color-accent);
+  /* Hinge = left post (see gateGeometry.ts); view-box units keep it attached at any width. */
+  transform-box: view-box;
+  transform-origin: 152px 132px;
+  transition: transform 0.55s ease;
+}
+
+.backdrop-gate[data-phase="opening"] .gate-arm,
+.backdrop-gate[data-phase="departed"] .gate-arm {
+  transform: rotate(-50deg);
+}
+
+.gate-light {
+  fill: var(--color-accent);
+  transition: fill 0.3s ease;
+}
+
+.backdrop-gate[data-phase="not_yet"] .gate-light {
+  fill: var(--color-warning);
+}
+
+.backdrop-gate[data-phase="opening"] .gate-light,
+.backdrop-gate[data-phase="departed"] .gate-light {
+  fill: var(--color-success);
+}
+
+.car-body {
+  fill: var(--color-text-muted);
+}
+
+.car-cabin {
+  fill: var(--color-text-muted);
+}
+
+.car-window {
+  fill: var(--color-surface);
+}
+
+.car-wheel {
+  fill: var(--color-text);
+}
+
+/* Car and barrier animation, driven by data-phase on the backdrop. */
+@keyframes gate-car-arrive {
+  from {
+    transform: translateX(-150px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes gate-car-leave {
+  to {
+    transform: translateX(260px);
+  }
+}
+
+@keyframes gate-car-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(-4px);
+  }
+  60% {
+    transform: translateX(2px);
+  }
+}
+
+.backdrop-gate[data-phase="arriving"] .gate-car {
+  animation: gate-car-arrive 0.9s ease-out both;
+}
+
+.backdrop-gate[data-phase="not_yet"] .gate-car {
+  animation: gate-car-nudge 0.6s ease;
+}
+
+.backdrop-gate[data-phase="opening"] .gate-car {
+  animation: gate-car-leave 0.9s ease-in 0.55s forwards;
+}
+
+.backdrop-gate[data-phase="departed"] .gate-car {
+  transform: translateX(260px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-arm,
+  .gate-light {
+    transition: none;
+  }
+
+  .backdrop-gate .gate-car {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------- Steps --------------------------------- */
+
+.step-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.step-title {
+  font-size: var(--font-size-lg);
+}
+
+.step-text {
+  font-size: var(--font-size-lg);
+}
+
+.speaker {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.pinyin {
+  font-size: var(--font-size-pinyin);
+  line-height: 1.2;
+}
+
+.pinyin-tone-1 {
+  color: var(--tone-1);
+}
+.pinyin-tone-2 {
+  color: var(--tone-2);
+}
+.pinyin-tone-3 {
+  color: var(--tone-3);
+}
+.pinyin-tone-4 {
+  color: var(--tone-4);
+}
+.pinyin-tone-5 {
+  color: var(--tone-5);
+}
+
+.feedback {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+}
+
+.feedback-success {
+  color: var(--color-success);
+}
+
+.feedback-warning {
+  color: var(--color-warning);
+}
+
+.trace-pad {
+  display: block;
+  width: 100%;
+  height: 10rem;
+  touch-action: none;
+  background: var(--color-surface-muted);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+}
+
+.trace-guide {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+.trace-line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

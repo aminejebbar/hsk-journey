@@ -8,6 +8,15 @@
   ],
   "scenes": [
     {
+      "id": "1.2",
+      "background": "arrivals_hall",
+      "steps": [
+        { "type": "say", "speaker": "tuantuan", "text": "Say aaa normally, then a bit higher, then a bit lower." },
+        { "type": "calibrate", "prompts": ["Say aaa normally", "then a bit higher", "then a bit lower"] }
+      ],
+      "next": "1.3"
+    },
+    {
       "id": "1.3",
       "background": "security_gate",
       "steps": [
