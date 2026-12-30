@@ -154,6 +154,18 @@ export const StepSchema = z.discriminatedUnion("type", [
 ]);
 export type Step = z.infer<typeof StepSchema>;
 export type StepType = Step["type"];
+export type SayStep = z.infer<typeof SayStepSchema>;
+export type CalibrateStep = z.infer<typeof CalibrateStepSchema>;
+export type ListenChooseStep = z.infer<typeof ListenChooseStepSchema>;
+export type TraceStep = z.infer<typeof TraceStepSchema>;
+export type SpeakStep = z.infer<typeof SpeakStepSchema>;
+export type InputStep = z.infer<typeof InputStepSchema>;
+export type BuildStep = z.infer<typeof BuildStepSchema>;
+export type SortStep = z.infer<typeof SortStepSchema>;
+export type TapStep = z.infer<typeof TapStepSchema>;
+export type DragStep = z.infer<typeof DragStepSchema>;
+export type ReviewStep = z.infer<typeof ReviewStepSchema>;
+export type PassportStep = z.infer<typeof PassportStepSchema>;
 
 export const SceneSchema = z.object({
   id: SceneIdSchema,

@@ -11,7 +11,7 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 | 1 | M0.3 React + Vite shell, theme tokens, tone colours | done |
 | 2 | M0.4 Zod schemas for lessons, items, events | done |
 | 3 | M0.5 Content validator and audio check in `pnpm check` and CI | done |
-| 4 | M1.1 Data-driven scene engine | not started |
+| 4 | M1.1 Data-driven scene engine | done |
 | 5 | M1.2 `say`, `trace`, `speak` steps and No mic | not started |
 | 6 | M1.3 Audio player and fetch script integration | not started |
 | 7 | M1.4 Pitch capture, calibration, tone 1 classifier | not started |
@@ -89,6 +89,32 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 - `to_record` manifest entries are allowed to have no file (they are the "still to record" list) but fail validation if a lesson references them.
 - A missing audio file fails `content:check` with a hint to run `node scripts/fetch-audio.mjs`; a fresh clone must fetch audio before `pnpm check` passes.
 
+## Phase 4 — M1.1 Data-driven scene engine
+
+**What was done**
+- `apps/web/src/content/lessons.ts`: loads `content/chapter-01/lesson-01.json` and parses it with `LessonSchema` at startup (content stays in JSON, never in components).
+- `apps/web/src/engine/SceneEngine.tsx`: runs a lesson scene step by step from the JSON; on step completion it advances, moves to `scene.next` if that scene exists in the lesson, otherwise shows a "Scene 1.3 complete" card. Scene-level effects (`on_pass: "open_gate"`) are stored and passed to the backdrop.
+- `apps/web/src/engine/progress.ts`: resume cursor (`lessonId`, `sceneId`, `stepIndex`) in `localStorage` under `hsk-journey:progress:v1`; falls back silently when storage is unavailable; "Restart scene" clears it.
+- `apps/web/src/engine/SceneBackdrop.tsx`: CSS-only security gate (posts, barrier, light) driven by `background` and `effect` from the JSON.
+- `apps/web/src/steps/StepView.tsx`: registry mapping step type → component; unknown/not-yet-implemented types render a "Continue" placeholder so nothing blocks.
+- `apps/web/src/steps/PlaceholderSteps.tsx`: temporary `say`/`trace`/`speak` components for this phase only (replaced in Phase 5).
+- `@hsk-journey/shared` added to `apps/web` as `workspace:*`; step types re-exported from shared so the web app never imports Zod directly.
+
+**Why**
+- M1.1 requires the engine to load JSON, run steps and resume; keeping a registry means new step types are one component each.
+
+**How to test**
+- `pnpm check` → 17 tests pass (adds 4 resume-cursor tests in `apps/web/src/engine/progress.test.ts`).
+- `pnpm build` → succeeds (JS bundle 94.79 kB gzip, under 250 kB).
+- Expected manual flow in `pnpm dev` (NOT clicked through by the agent): scene 1.3 walks say → trace → speak placeholders; "No mic" on the speak placeholder triggers `open_gate` and the gate barrier rotates open; refreshing mid-scene resumes at the same step.
+
+**What is untested**
+- No real browser automation was run (no Playwright browser installed, and adding it was not pre-approved). The dev server was only checked via HTTP in Phase 1; step transitions and resume were not clicked through in a live browser. Please run the manual checklist at the end of this report.
+
+**Assumptions / decisions**
+- Resume storage is `localStorage` for now; M1.5 (Phase 8) replaces it with IndexedDB if reached.
+- Step types not in this slice (`listen_choose`, `input`, ...) render a neutral "not part of this slice yet" card with Continue instead of failing.
+
 ## Decisions to confirm
 - (none yet beyond the assumptions above)
 
@@ -96,4 +122,4 @@ Goal: scene 1.3 of lesson 1 playable locally with `pnpm dev`: audio playback, tr
 - None so far.
 
 ## Next steps
-- Phase 4: data-driven scene engine (M1.1).
+- Phase 5: `say`, `trace`, `speak` steps and No mic.
