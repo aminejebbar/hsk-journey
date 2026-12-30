@@ -44,3 +44,17 @@ The main source has no `a3` or `o4`, both needed in lesson 1. The second source 
 - The barrier never opens before the verdict. The scene-complete card waits for the animation to finish; input is never blocked (Continue is accepted immediately, "Restart lesson" always works). With `prefers-reduced-motion: reduce` timers are zero and CSS animations are disabled, so states jump to their end.
 - The animation is isolated in `apps/web/src/engine/SceneBackdrop.tsx` with `gateAnimation.ts`, `gateGeometry.ts` and CSS in `styles/base.css`: inline SVG and CSS only, original art, colours from theme tokens, beep generated with Web Audio (no audio file, no new dependency). It is driven by the scene `background` name (`security_gate`) and the step `on_pass` effect (`open_gate`) from the lesson JSON, so it can be replaced at M8 without touching the engine.
 - This is an approved exception to "no UI polish before milestone M8" for the scene 1.3 slice. `docs/script/` was not edited.
+
+## Lesson 1 script decisions (2026-12-30, PR #60)
+
+### Tone marks hidden until the answer in the ear-only exercise 1.11.2 (approved exception)
+- The shared rules say tone marks stay visible on all pinyin. Dev A approved one exception: in exercise 1.11.2 ("By ear only", choose the tone of `ma` without marks), the tone marks and tone colours are hidden until the learner answers. After the answer, the correct choice is revealed with its mark and colour (`má` for `ma2`), and the wrong-answer feedback names the chosen tone with its mark.
+- Reason: with the marks on screen, the learner can read the tone instead of hearing it. The exercise tests listening only, so the marks would give the answer away.
+- This applies to 1.11.2 only. Exercise 1.10.2 ("With marks") keeps the marks and colours visible, as do all other steps of the lesson. The step schema carries this as `colours: "after_answer"` on the `listen_choose` step (and `"never"` for a fully hidden variant); the other listening steps use `"always"`.
+- The meanings of 麻 and 骂 given in the script stay marked `TODO(native-review)` until a native speaker confirms them.
+
+### Recognition exercises: 6 to 10 rounds, balanced, every wrong choice explained
+- Every `listen_choose` exercise of Lesson 1 now has 6 to 10 rounds (8 rounds for the two four-tone exercises 1.10.2 and 1.11.2). The prompt pool is balanced (each prompt appears the same number of times) and shuffled on every play, so the lesson lasts about 30 minutes as announced.
+- Every possible wrong choice has its own written feedback, explaining the difference (tone shape, vowel mouth shape, or word) and then playing the correct sound and the chosen one. No score is shown and nothing blocks.
+- Tones 2, 3, 4 and the neutral tone are not assessed by the app yet. Their speaking steps say only "Heard you. The story goes on." and never that the tone was correct.
+- No dictation exercise is included in Lesson 1.
