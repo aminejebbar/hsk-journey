@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r --if-present run typecheck",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck"
+    "test": "vitest run --passWithNoTests",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -21,6 +22,7 @@
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.79.0"
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
   }
 }
