@@ -50,6 +50,27 @@
 
   /* Layout */
   --content-width: 44rem;
+
+  /* Tuántuan the panda: exact colours of the official signature design.
+     Fixed illustration values, never overridden in dark mode. */
+  --tuantuan-body-light: #ffffff;
+  --tuantuan-body-shade: #d5e6e3;
+  --tuantuan-dark: #23343a;
+  --tuantuan-ear: #ff6b4a;
+  --tuantuan-sprout-stem: #1f8a63;
+  --tuantuan-leaf-light: #8be06a;
+  --tuantuan-leaf-dark: #4fc47a;
+  --tuantuan-eye: #10191d;
+  --tuantuan-white: #ffffff;
+  --tuantuan-mouth: #7a2436;
+  --tuantuan-tongue: #ff8a8f;
+  --tuantuan-scarf: #ff6b4a;
+  --tuantuan-scarf-tail: #e44d35;
+  --tuantuan-scarf-stripe: #ffa68f;
+  --tuantuan-medallion: #ffd15c;
+  --tuantuan-medallion-ink: #7a2a12;
+  --tuantuan-shadow: #06382f;
+  --tuantuan-backdrop: #bfeedb;
 }
 
 @media (prefers-color-scheme: dark) {

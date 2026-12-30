@@ -106,3 +106,31 @@ The main source has no `a3` or `o4`, both needed in lesson 1. The second source 
 
 ### Validation
 - `scripts/content-checks.ts` now collects audio ids inside review exercises, checks nested `speak` items, and checks that every `listen_choose` with feedback explains every answer: a right message per prompt and a wrong message for every (heard, chose) pair. With `colours: after_answer` or `never`, every choice must carry a mark-free label.
+
+## Tuántuan the panda in the app (2026-12-30, early polish exception)
+
+### Scope and approval
+- Tuántuan, the panda guide, now appears next to his speech in every `say` step (`speaker: "tuantuan"`). This is an approved exception to "no UI polish before milestone M8", for the panda only. No other screen or component is restyled.
+
+### Design and implementation
+- The drawing is reused exactly from the official signature design (`Signature.dc.html`): same 400×500 viewBox, shapes, scarf, sprout and 团 medallion. The caption under the panda ("Tuántuan 团团") is not shown: the name already appears as the speaker next to the speech. `support.js`, the `vendor/` folder and the design README were not copied; no dependency was added.
+- One reusable component: `apps/web/src/components/Tuantuan.tsx`. Its SVG gradient id is generated per instance with React `useId()` (sanitised) so several pandas cannot clash.
+- Every colour is a `--tuantuan-*` token in `apps/web/src/styles/tokens.css` holding the exact design values (body `#ffffff` → `#d5e6e3`, dark `#23343a`, ear and scarf `#ff6b4a`, sprout `#1f8a63` / `#8be06a` / `#4fc47a`, eye `#10191d`, mouth `#7a2436`, tongue `#ff8a8f`, scarf tail `#e44d35`, stripe `#ffa68f`, medallion `#ffd15c` and ink `#7a2a12`, shadow `#06382f`, backdrop `#bfeedb`). They are fixed illustration values and are not overridden in dark mode.
+- Layout: at 375 px the panda is 5.5rem wide on the left of the speech; the text column takes the remaining width (`min-width: 0`) and the buttons wrap under the text, so nothing is pushed off screen. From 30rem the panda is 7.5rem wide.
+- Animation is CSS only: gentle breathing on the body, a blink on the eyes and a small wave of the right arm. All three are disabled under `prefers-reduced-motion: reduce`.
+- Accessibility: the SVG is `role="img"` with `aria-label="Tuántuan, your panda guide"`.
+- Tests: `apps/web/src/components/Tuantuan.test.tsx` (label, medallion, no caption, tokens only, unique gradient ids) and two `SayStep` render tests (panda shown for Tuántuan, not for another speaker).
+
+## Tuántuan the panda in the app (2026-12-30, early polish exception)
+
+### Scope and approval
+- Tuántuan, the panda guide, now appears next to his speech in every `say` step (`speaker: "tuantuan"`). This is an approved exception to "no UI polish before milestone M8", for the panda only. No other screen or component is restyled.
+
+### Design and implementation
+- The drawing is reused exactly from the official signature design (`Signature.dc.html`): same 400×500 viewBox, shapes, scarf, sprout and 团 medallion. The caption under the panda ("Tuántuan 团团") is not shown: the name already appears as the speaker next to the speech. `support.js`, the `vendor/` folder and the design README were not copied; no dependency was added.
+- One reusable component: `apps/web/src/components/Tuantuan.tsx`. Its SVG gradient id is generated per instance with React `useId()` (sanitised) so several pandas cannot clash.
+- Every colour is a `--tuantuan-*` token in `apps/web/src/styles/tokens.css` holding the exact design values (body `#ffffff` → `#d5e6e3`, dark `#23343a`, ear and scarf `#ff6b4a`, sprout `#1f8a63` / `#8be06a` / `#4fc47a`, eye `#10191d`, mouth `#7a2436`, tongue `#ff8a8f`, scarf tail `#e44d35`, stripe `#ffa68f`, medallion `#ffd15c` and ink `#7a2a12`, shadow `#06382f`, backdrop `#bfeedb`). They are fixed illustration values and are not overridden in dark mode.
+- Layout: at 375 px the panda is 5.5rem wide on the left of the speech; the text column takes the remaining width (`min-width: 0`) and the buttons wrap under the text, so nothing is pushed off screen. From 30rem the panda is 7.5rem wide.
+- Animation is CSS only: gentle breathing on the body, a blink on the eyes and a small wave of the right arm. All three are disabled under `prefers-reduced-motion: reduce`.
+- Accessibility: the SVG is `role="img"` with `aria-label="Tuántuan, your panda guide"`.
+- Tests: `apps/web/src/components/Tuantuan.test.tsx` (label, medallion, no caption, tokens only, unique gradient ids) and two `SayStep` render tests (panda shown for Tuántuan, not for another speaker).

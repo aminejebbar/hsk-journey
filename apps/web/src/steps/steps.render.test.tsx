@@ -158,6 +158,38 @@ describe("step components render", () => {
     expect(html).toContain("Go on");
   });
 
+  it("shows Tuántuan the panda next to his speech in a say step", () => {
+    const html = text(
+      renderToString(
+        <SayStep
+          step={{ type: "say", speaker: "tuantuan", text: "Hello." }}
+          lesson={lesson}
+          onDone={noop}
+        />,
+      ),
+    );
+    expect(html).toContain("say-tuantuan");
+    expect(html).toContain('aria-label="Tuántuan, your panda guide"');
+    expect(html).toContain(">团</text>");
+    // The speech and its buttons stay in their own column beside the panda.
+    expect(html).toContain("say-tuantuan-body");
+  });
+
+  it("does not show the panda for another speaker's say step", () => {
+    const html = text(
+      renderToString(
+        <SayStep
+          step={{ type: "say", speaker: "narrator", text: "Hello." }}
+          lesson={lesson}
+          onDone={noop}
+        />,
+      ),
+    );
+    expect(html).not.toContain("say-tuantuan");
+    expect(html).not.toContain("Tuántuan, your panda guide");
+    expect(html).toContain("Hello.");
+  });
+
   it("renders the trace step with the three tone-marked audio buttons and a trace pad", () => {
     const html = text(
       renderToString(
