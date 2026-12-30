@@ -154,6 +154,15 @@ export const StepSchema = z.discriminatedUnion("type", [
 ]);
 export type Step = z.infer<typeof StepSchema>;
 export type StepType = Step["type"];
+
+/**
+ * Step types the web client has a component for (see apps/web/src/steps/StepView.tsx).
+ * The content validator rejects any other step type, so a lesson cannot ship
+ * with a step that would fall back to the "not part of this slice yet" card.
+ * Add a type here only together with its component.
+ */
+export const IMPLEMENTED_STEP_TYPES = ["say", "calibrate", "trace", "speak"] as const;
+export type ImplementedStepType = (typeof IMPLEMENTED_STEP_TYPES)[number];
 export type SayStep = z.infer<typeof SayStepSchema>;
 export type CalibrateStep = z.infer<typeof CalibrateStepSchema>;
 export type ListenChooseStep = z.infer<typeof ListenChooseStepSchema>;

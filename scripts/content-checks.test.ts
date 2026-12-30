@@ -76,6 +76,32 @@ describe("checkLesson", () => {
     expect(audioIdsUsedByLesson(lesson)).toEqual(["a1"]);
   });
 
+  it("rejects a step type that has no component yet", () => {
+    const withListen = LessonSchema.parse({
+      lesson_id: "hsk1-l01",
+      version: 1,
+      items: [{ id: "a1", kind: "syllable", pinyin: "ā", spoken: "ā", tone: 1, audio: "a1" }],
+      scenes: [
+        {
+          id: "1.4",
+          background: "hall",
+          steps: [
+            { type: "say", speaker: "tuantuan", text: "Listen." },
+            {
+              type: "listen_choose",
+              prompt_audio: "a1",
+              choices: [{ id: "a1" }, { id: "a1" }],
+            },
+          ],
+        },
+      ],
+    });
+    const issues = checkLesson(withListen, manifest);
+    expect(issues).toContain(
+      "scene 1.4 step 2 (listen_choose): step type not implemented in the client yet",
+    );
+  });
+
   it("reports unknown audio ids, to_record audio, unknown items and duplicates", () => {
     const broken = LessonSchema.parse({
       lesson_id: "hsk1-l01",
@@ -105,6 +131,11 @@ describe("checkLesson", () => {
     expect(issues).toContain('audio id "ni3_hao3" is marked to_record and has no recording yet');
     expect(issues.some((issue) => issue.includes('unknown item "missing1"'))).toBe(true);
     expect(issues.some((issue) => issue.includes('unknown item "nope2"'))).toBe(true);
+    expect(
+      issues.some((issue) =>
+        issue.includes("scene 1.3 step 1 (passport): step type not implemented in the client yet"),
+      ),
+    ).toBe(true);
   });
 
   it("reports a missing manifest", () => {
