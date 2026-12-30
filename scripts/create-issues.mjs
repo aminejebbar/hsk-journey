@@ -27,7 +27,17 @@ for (const line of roadmap.split("\n")) {
   const title = `${task[1]} ${task[2]}`;
   if (issues.includes(title)) continue;
   if (dry) console.log(`[${milestone}] ${title}`);
-  else gh("issue", "create", "--title", title, "--milestone", milestone, "--body", "See docs/ROADMAP.md.");
+  else
+    gh(
+      "issue",
+      "create",
+      "--title",
+      title,
+      "--milestone",
+      milestone,
+      "--body",
+      "See docs/ROADMAP.md.",
+    );
   created++;
 }
 console.log(`${dry ? "Would create" : "Created"} ${created} issues.`);
