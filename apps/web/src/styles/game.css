@@ -1,0 +1,210 @@
+/* Tone game prototype. All colours come from tokens.css. */
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.app-nav a.button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.game {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.game-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.game-tuantuan {
+  flex: 0 0 5.5rem;
+  width: 5.5rem;
+  padding: var(--space-1) var(--space-1) 0;
+  border-radius: var(--radius-md);
+  background: var(--tuantuan-backdrop);
+}
+
+.game-tuantuan[data-mood="happy"] {
+  animation: game-bounce 0.5s ease;
+}
+
+.game-tuantuan[data-mood="hint"] {
+  animation: game-wobble 0.4s ease;
+}
+
+@keyframes game-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes game-wobble {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-3deg);
+  }
+  70% {
+    transform: rotate(3deg);
+  }
+}
+
+.game-head-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.game-title {
+  font-size: var(--font-size-xl);
+}
+
+.game-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.game-progress {
+  width: 100%;
+  height: 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.game-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  transition: width 0.25s ease;
+}
+
+.game-bamboo {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3rem;
+  min-height: 1.75rem;
+  padding: 0 var(--space-1);
+}
+
+.bamboo-seg {
+  flex: 1 1 0;
+  max-width: 1.1rem;
+  height: 1.2rem;
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--radius-pill) var(--radius-pill) 2px 2px;
+  background: var(--color-surface);
+}
+
+/* Grown segments are solid and taller: shape carries the state, not colour alone. */
+.bamboo-seg-done {
+  height: 1.7rem;
+  border-style: solid;
+  border-color: var(--color-success);
+  background: var(--color-success);
+}
+
+.game-card {
+  gap: var(--space-3);
+}
+
+.game-tip {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.game-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.game-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 6.5rem;
+  padding: var(--space-3) var(--space-2);
+}
+
+.game-choice:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.game-choice-number {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.game-contour {
+  display: block;
+  width: 3.5rem;
+  height: auto;
+}
+
+.game-contour path {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.game-choice-pinyin {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.game-choice-mark {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.game-choice-correct {
+  border: 2px solid var(--color-success);
+}
+
+.game-choice-wrong {
+  border: 2px dashed var(--color-warning);
+}
+
+.game-status-empty {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-tuantuan[data-mood="happy"],
+  .game-tuantuan[data-mood="hint"] {
+    animation: none;
+  }
+
+  .game-progress-fill {
+    transition: none;
+  }
+}
