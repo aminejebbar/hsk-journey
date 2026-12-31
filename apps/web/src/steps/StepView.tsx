@@ -6,7 +6,6 @@ import { RecapStep } from "./RecapStep";
 import { ReviewStep } from "./ReviewStep";
 import { SayStep } from "./SayStep";
 import { SpeakStep } from "./SpeakStep";
-import { TraceStep } from "./TraceStep";
 import type { StepOutcome, StepSignal } from "./types";
 
 export interface StepViewProps {
@@ -22,8 +21,6 @@ export function StepView({ step, lesson, stepKey, onDone, onSignal }: StepViewPr
   switch (step.type) {
     case "say":
       return <SayStep step={step} lesson={lesson} onDone={onDone} />;
-    case "trace":
-      return <TraceStep step={step} lesson={lesson} onDone={onDone} />;
     case "speak":
       return (
         <SpeakStep
@@ -37,7 +34,7 @@ export function StepView({ step, lesson, stepKey, onDone, onSignal }: StepViewPr
     case "calibrate":
       return <CalibrateStep step={step} lesson={lesson} onDone={onDone} />;
     case "listen_choose":
-      return <ListenChooseStep step={step} lesson={lesson} onDone={onDone} />;
+      return <ListenChooseStep step={step} lesson={lesson} stepKey={stepKey} onDone={onDone} />;
     case "review":
       return <ReviewStep step={step} lesson={lesson} stepKey={stepKey} onDone={onDone} />;
     case "passport":

@@ -171,11 +171,56 @@ describe("review, recap, trace and speak extensions", () => {
       max: 8,
       exercises: [
         { type: "listen_choose", prompt_audio: ["a1"], choices: [{ id: "a1" }, { id: "o1" }] },
-        { type: "trace", shape: "dip", audio: ["a1"], feedback: { right: "Low and steady." } },
         { type: "speak", item: "a1", mode: "tone", instruction: "Say ā." },
       ],
     });
-    expect(review.type === "review" && review.exercises).toHaveLength(3);
+    expect(review.type === "review" && review.exercises).toHaveLength(2);
+  });
+
+  it("rejects a trace exercise in a review, since tracing was removed", () => {
+    expect(
+      StepSchema.safeParse({
+        type: "review",
+        exercises: [{ type: "trace", shape: "flat", audio: ["a1"] }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("accepts a meaning on items and a tone on listening choices", () => {
+    const lesson = LessonSchema.parse({
+      lesson_id: "hsk1-l01",
+      version: 1,
+      items: [
+        {
+          id: "ma1_ma5",
+          kind: "word",
+          pinyin: "māma",
+          spoken: "māma",
+          hanzi: "妈妈",
+          meaning: "mum",
+          audio: "ma1_ma5",
+        },
+      ],
+      scenes: [
+        {
+          id: "1.11",
+          background: "hall",
+          steps: [
+            {
+              type: "listen_choose",
+              prompt_audio: ["ma1"],
+              choices: [
+                { id: "ma1", label: "Tone 1", tone: 1 },
+                { id: "ma2", label: "Tone 2", tone: 2 },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(lesson.items[0]?.meaning).toBe("mum");
+    const step = lesson.scenes[0]?.steps[0];
+    expect(step?.type === "listen_choose" && step.choices[0]?.tone).toBe(1);
   });
 
   it("rejects a review exercise of an unsupported type", () => {

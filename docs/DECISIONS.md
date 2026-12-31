@@ -136,3 +136,38 @@ The main source has no `a3` or `o4`, both needed in lesson 1. The second source 
 - The real-phone test is tracked as its own M5 issue: iPhone and Android run of Lesson 1 (calibration, live pitch curve, tone-1 gate opening on a flat tone, No mic path, resume after reload) with a real microphone and a real voice. It is not a condition for closing M1 anymore.
 - M5.1 (#31, test with 5 to 10 real beginners and tune tone thresholds) still covers real voices and real phones with beginners; the new M5 issue covers the device/microphone smoke test before that.
 - The M1 "Done when" line in `docs/ROADMAP.md` is not edited in this pass; when Dev B confirms, update the roadmap wording to drop the phone clause from M1 and add it to M5.
+
+## Player feedback quick fixes (2026-12-31, Dev A and Dev B feedback)
+
+The feedback itself is recorded in `docs/FEEDBACK.md`; it overrides older text in `docs/script/` and `docs/ROADMAP.md` where they conflict.
+
+### Characters first, tap to reveal (changes "tone marks always visible" for characters only)
+- Items that have Chinese characters now show the characters first, without pinyin or tone marks. Tapping, clicking or pressing Enter/Space on the characters reveals the pinyin (with its tone mark and colour) and the translation, and plays the item's audio (`apps/web/src/components/HanziReveal.tsx`).
+- This applies to the passport, the word speaking steps and any surface that shows an item with characters. Syllables without characters (`ā`, `ō`, `ē`, `mā`…) still show pinyin with tone marks as before: there are no characters to show first.
+- `ItemSchema` gains an optional `meaning`. The two word items use translations already present in the lesson text: `妈妈` → `mum`, `爸爸` → `dad`. No translation was invented.
+- The rule "tone marks always visible" in `AGENTS.md` is now: tone marks stay visible on pinyin, except that characters are shown first and their pinyin/tone mark is revealed on tap.
+- The word speaking instructions in 1.13 were shortened to "Say mum." / "Say dad." so they do not print the pinyin before the characters.
+
+### Softer, lower audio and beep
+- Source clips were measured with `ffmpeg volumedetect`: peaks sit at about 0 to -2.5 dBFS (several at 0.0 dB), so they are near clipping and loud on a phone speaker. The downloaded files are not committed or re-encoded.
+- `playAudio` now plays every clip at `PLAYBACK_VOLUME = 0.55` (about -5 dB), which gives headroom and lowers the level without changing the recordings.
+- The security-gate beep is softer: 520 Hz instead of 880 Hz, 170 ms, volume 0.07 instead of 0.2, a 30 ms attack, and a 1800 Hz low-pass filter.
+- No voice threshold, content audio or source URL changed.
+
+### No replay after a correct answer
+- A correct listening answer no longer plays the prompt again; the Play button is hidden once the answer is given. A wrong answer still plays the correct sound followed by the chosen one for comparison. `replayPlan` in `listenChooseLogic.ts` holds this rule.
+
+### Progress bars
+- A lesson progress bar (step X of Y) sits above the scene header; calibration scenes are left out once calibration is resolved. Each listening exercise shows its round progress bar, and the review shows its exercise progress bar. Bars are `role="progressbar"` with min/max/now and a label, and carry the position as text too.
+
+### Trace removed, a/o discrimination removed
+- All `trace` steps are removed from Lesson 1, the review no longer accepts a `trace` exercise, `TraceStep` and `traceMath` are deleted, and `trace` is removed from `IMPLEMENTED_STEP_TYPES` so the content validator rejects any trace step if it comes back. The `trace` schema stays parseable so the validator can give its explicit "not implemented" message.
+- The a/o vowel discrimination exercise in 1.12 and the matching vowel exercise in the review are removed. Teaching steps for a, o and e stay. The 1.11 recap no longer mentions tracing.
+- The review now has four exercises: tone, syllable, speak and word.
+
+### Tone numbers and contour shapes
+- Listening choices can carry `tone`; the tone-only buttons in 1.11.2 and the review show the tone number plus a simple SVG contour shape (flat, rising, low dip, falling), not the academic text "Tone 1 — high and flat". The accessible name stays "Tone 1" etc. After the answer in 1.11.2 the marked pinyin is revealed with its tone colour as before.
+
+### Fixes for #67 and #68
+- #67: choices stay disabled until Play has been pressed in the round, with the hint "Press Play first, then choose." Play still enables answering even if the audio fails, so nobody is blocked.
+- #68: listening progress (shuffled rounds, round index, current answer, misses) is saved per step key in IndexedDB and restored on reload; the review saves its shuffled order and position. A reload resumes the same round or review exercise instead of restarting it, so review events are not recorded twice. Saved progress is cleared when the exercise or review finishes.

@@ -72,7 +72,8 @@
       "pinyin": "māma",
       "spoken": "māma",
       "hanzi": "妈妈",
-      "audio": "ma1_ma5"
+      "audio": "ma1_ma5",
+      "meaning": "mum"
     },
     {
       "id": "ba4_ba5",
@@ -80,7 +81,8 @@
       "pinyin": "bàba",
       "spoken": "bàba",
       "hanzi": "爸爸",
-      "audio": "ba4_ba5"
+      "audio": "ba4_ba5",
+      "meaning": "dad"
     }
   ],
   "scenes": [
@@ -241,18 +243,6 @@
           "type": "say",
           "speaker": "tuantuan",
           "text": "A common mistake is starting high and then letting your voice fall, like in English ‘yes’. Keep the pitch level all the way to the end."
-        },
-        {
-          "type": "trace",
-          "shape": "flat",
-          "audio": [
-            "ma1"
-          ],
-          "instruction": "Trace the flat line. Tap mā to hear it while you draw.",
-          "feedback": {
-            "right": "Nice and steady.",
-            "wrong": "Keep the line level, like the voice."
-          }
         }
       ],
       "next": "1.5"
@@ -362,18 +352,6 @@
           "type": "say",
           "speaker": "tuantuan",
           "text": "A common mistake is staying in the middle, so it sounds like a small dip. Go right down to the bottom of your voice."
-        },
-        {
-          "type": "trace",
-          "shape": "dip",
-          "audio": [
-            "ma3"
-          ],
-          "instruction": "Trace the low line. Tap mǎ to hear it while you draw.",
-          "feedback": {
-            "right": "Low and steady.",
-            "wrong": "Go down, stay low, then lift a little at the end."
-          }
         }
       ],
       "next": "1.7"
@@ -666,30 +644,6 @@
           "rounds": 6
         },
         {
-          "type": "trace",
-          "shape": "rise",
-          "audio": [
-            "ma2"
-          ],
-          "instruction": "Trace the rising line. Tap má to hear it while you draw.",
-          "feedback": {
-            "right": "Nice and steady.",
-            "wrong": "Start in the middle and climb."
-          }
-        },
-        {
-          "type": "trace",
-          "shape": "fall",
-          "audio": [
-            "ma4"
-          ],
-          "instruction": "Trace the falling line. Tap mà to hear it while you draw.",
-          "feedback": {
-            "right": "Firm and steady.",
-            "wrong": "Start high and drop."
-          }
-        },
-        {
           "type": "speak",
           "item": "ma3",
           "mode": "any",
@@ -837,19 +791,23 @@
           "choices": [
             {
               "id": "ma1",
-              "label": "Tone 1 — high and flat"
+              "label": "Tone 1",
+              "tone": 1
             },
             {
               "id": "ma2",
-              "label": "Tone 2 — rising"
+              "label": "Tone 2",
+              "tone": 2
             },
             {
               "id": "ma3",
-              "label": "Tone 3 — low"
+              "label": "Tone 3",
+              "tone": 3
             },
             {
               "id": "ma4",
-              "label": "Tone 4 — falling"
+              "label": "Tone 4",
+              "tone": 4
             }
           ],
           "colours": "after_answer",
@@ -928,7 +886,7 @@
         {
           "type": "recap",
           "title": "Block 4 recap",
-          "text": "You compared the tones in pairs and traced tones 2 and 4. You recognised all four with the marks, and then by ear alone."
+          "text": "You compared the tones in pairs. You recognised all four with the marks, and then by ear alone."
         }
       ],
       "next": "1.12"
@@ -958,62 +916,10 @@
           "audio": "o1"
         },
         {
-          "type": "listen_choose",
-          "instruction": "Listen. Tap the vowel you hear.",
-          "prompt_audio": [
-            "a1",
-            "a1",
-            "a1",
-            "o1",
-            "o1",
-            "o1"
-          ],
-          "choices": [
-            {
-              "id": "a1"
-            },
-            {
-              "id": "o1"
-            }
-          ],
-          "colours": "always",
-          "feedback": {
-            "right": {
-              "a1": "Yes — ā, with an open mouth.",
-              "o1": "Yes — ō, with round lips."
-            },
-            "wrong": [
-              {
-                "heard": "a1",
-                "chose": "o1",
-                "text": "You chose ō (o, round lips). This one is ā (a, open mouth). Listen: ā … ō."
-              },
-              {
-                "heard": "o1",
-                "chose": "a1",
-                "text": "You chose ā (a, open mouth). This one is ō (o, round lips). Listen: ō … ā."
-              }
-            ]
-          },
-          "rounds": 6
-        },
-        {
           "type": "say",
           "speaker": "tuantuan",
           "text": "This is e. Say it far back in the mouth, with your lips unrounded. Tap Play to hear ē.",
           "audio": "e1"
-        },
-        {
-          "type": "trace",
-          "shape": "flat",
-          "audio": [
-            "e1"
-          ],
-          "instruction": "Trace the flat line. Tap ē to hear it while you draw.",
-          "feedback": {
-            "right": "Nice and steady.",
-            "wrong": "Keep the line level, like the voice."
-          }
         },
         {
           "type": "speak",
@@ -1052,14 +958,14 @@
           "item": "ma1_ma5",
           "mode": "any",
           "max_tries": 1,
-          "instruction": "Say mum: māma."
+          "instruction": "Say mum."
         },
         {
           "type": "speak",
           "item": "ba4_ba5",
           "mode": "any",
           "max_tries": 1,
-          "instruction": "Say dad: bàba."
+          "instruction": "Say dad."
         }
       ],
       "next": "1.14"
@@ -1087,19 +993,23 @@
               "choices": [
                 {
                   "id": "ma1",
-                  "label": "Tone 1 — high and flat"
+                  "label": "Tone 1",
+                  "tone": 1
                 },
                 {
                   "id": "ma2",
-                  "label": "Tone 2 — rising"
+                  "label": "Tone 2",
+                  "tone": 2
                 },
                 {
                   "id": "ma3",
-                  "label": "Tone 3 — low"
+                  "label": "Tone 3",
+                  "tone": 3
                 },
                 {
                   "id": "ma4",
-                  "label": "Tone 4 — falling"
+                  "label": "Tone 4",
+                  "tone": 4
                 }
               ],
               "colours": "after_answer",
@@ -1173,18 +1083,6 @@
               "rounds": 1
             },
             {
-              "type": "trace",
-              "shape": "dip",
-              "audio": [
-                "ma3"
-              ],
-              "instruction": "Trace the low line. Tap mǎ to hear it while you draw.",
-              "feedback": {
-                "right": "Low and steady.",
-                "wrong": "Go down, stay low, then lift a little at the end."
-              }
-            },
-            {
               "type": "speak",
               "item": "ma1",
               "mode": "tone",
@@ -1218,46 +1116,6 @@
                     "heard": "ba4_ba5",
                     "chose": "ma1_ma5",
                     "text": "You chose 妈妈 māma (mum): the first syllable is high and flat. This one is 爸爸 bàba (dad): the first syllable falls. Listen: bàba … māma."
-                  }
-                ]
-              },
-              "rounds": 1
-            },
-            {
-              "type": "listen_choose",
-              "instruction": "Listen and choose the vowel",
-              "prompt_audio": [
-                "e1"
-              ],
-              "choices": [
-                {
-                  "id": "a1",
-                  "label": "ā"
-                },
-                {
-                  "id": "o1",
-                  "label": "ō"
-                },
-                {
-                  "id": "e1",
-                  "label": "ē"
-                }
-              ],
-              "colours": "always",
-              "feedback": {
-                "right": {
-                  "e1": "Yes — ē, far back, lips unrounded."
-                },
-                "wrong": [
-                  {
-                    "heard": "e1",
-                    "chose": "a1",
-                    "text": "You chose ā (a, open mouth). This one is ē (e, far back, lips unrounded). Listen: ē … ā."
-                  },
-                  {
-                    "heard": "e1",
-                    "chose": "o1",
-                    "text": "You chose ō (o, round lips). This one is ē (e, far back, lips unrounded). Listen: ē … ō."
                   }
                 ]
               },

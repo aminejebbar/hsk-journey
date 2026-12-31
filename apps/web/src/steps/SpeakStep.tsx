@@ -5,6 +5,7 @@ import { loadPitchRange } from "../audio/calibration";
 import { MicrophoneError, recordPitch } from "../audio/capture";
 import { analyzeTone1Recording, recordingContour } from "../audio/speakAnalysis";
 import { appendEventSafe, makeReviewEvent } from "../storage/events";
+import { HanziReveal } from "../components/HanziReveal";
 import { PitchCurve } from "./PitchCurve";
 import { tone1TargetLevel } from "./pitchCurveMath";
 import {
@@ -137,7 +138,11 @@ export function SpeakStep({
       ) : (
         <p className="muted">Say it out loud</p>
       )}
-      <p className={`pinyin pinyin-tone-${tone}`}>{item.pinyin}</p>
+      {item.hanzi ? (
+        <HanziReveal item={item} className="speak-reveal" />
+      ) : (
+        <p className={`pinyin pinyin-tone-${tone}`}>{item.pinyin}</p>
+      )}
       {step.hint ? <p className="muted">{step.hint}</p> : null}
       <p className="muted">
         Tries left: {triesLeft} of {maxTries}

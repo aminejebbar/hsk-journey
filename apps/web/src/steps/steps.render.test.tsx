@@ -13,7 +13,6 @@ import { ReviewStep } from "./ReviewStep";
 import { PitchCurve } from "./PitchCurve";
 import { SayStep } from "./SayStep";
 import { SpeakStep } from "./SpeakStep";
-import { TraceStep } from "./TraceStep";
 import { saveSpeakAttempt } from "./speakAttempt";
 import { LessonSchema } from "@hsk-journey/shared";
 
@@ -38,6 +37,8 @@ describe("scene engine calibration and gate states", () => {
     expect(html).toContain("Continue");
     expect(html).toContain("Restart lesson");
     expect(html).toContain("Reset calibration");
+    expect(html).toContain('aria-label="Lesson progress"');
+    expect(html).toContain("Step 1 of");
     expect(html).not.toContain("Scene 1.2");
   });
 
@@ -77,19 +78,19 @@ describe("scene engine calibration and gate states", () => {
     expect(html).not.toContain("Scene 1.4");
   });
 
-  it("reload mid-scene: scene 1.4 resumes on the saved trace step with the barrier closed and the car arriving", () => {
+  it("reload mid-scene: scene 1.4 resumes on the saved speak step with the barrier closed and the car arriving", () => {
     skipCalibration();
-    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.4", stepIndex: 4 });
+    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.4", stepIndex: 2 });
     const html = text(renderToString(<SceneEngine lesson={lesson} />));
     expect(html).toContain("Scene 1.4");
-    expect(html).toContain("trace-pad");
+    expect(html).toContain("Tries left:");
     expect(html).toContain('data-phase="arriving"');
     expect(html).toContain('data-open="false"');
   });
 
   it("reload after the scene finished: gate is open, car gone and the complete card is shown", () => {
     skipCalibration();
-    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.4", stepIndex: 5, effect: "open_gate" });
+    saveCursor({ lessonId: "hsk1-l01", sceneId: "1.4", stepIndex: 4, effect: "open_gate" });
     const html = text(renderToString(<SceneEngine lesson={lesson} />));
     expect(html).toContain("Scene 1.4 complete");
     expect(html).toContain("The security gate opens. Next stop: tone 2.");
@@ -178,29 +179,6 @@ describe("step components render", () => {
     expect(html).not.toContain("say-tuantuan");
     expect(html).not.toContain("Tuántuan, your panda guide");
     expect(html).toContain("Hello.");
-  });
-
-  it("renders the trace step with the three tone-marked audio buttons and a trace pad", () => {
-    const html = text(
-      renderToString(
-        <TraceStep
-          step={{
-            type: "trace",
-            shape: "flat",
-            audio: ["a1", "o1", "e1"],
-            tip: "e is said far back in the mouth, lips unrounded.",
-          }}
-          lesson={lesson}
-          onDone={noop}
-        />,
-      ),
-    );
-    expect(html).toContain("ā");
-    expect(html).toContain("ō");
-    expect(html).toContain("ē");
-    expect(html).toContain("trace-pad");
-    expect(html).toContain("e is said far back in the mouth");
-    expect(html).toContain("Continue");
   });
 
   it("renders the speak step with pinyin, two tries, Say it and No mic", () => {
@@ -474,17 +452,24 @@ describe("listen and choose step", () => {
     );
     expect(html).toContain("Listen. Tap the syllable you hear.");
     expect(html).toContain("Round 1 of 4");
+    expect(html).toContain('aria-label="Exercise progress"');
+    expect(html).toContain('aria-valuenow="1"');
     expect(html).toContain(">Play<");
     expect(html).toContain("mā");
     expect(html).toContain("má");
     expect(html).toContain("pinyin-tone-1");
     expect(html).toContain("pinyin-tone-2");
+    // Choices stay disabled until Play has been pressed.
+    expect(html).toContain("Press Play first, then choose.");
+    expect(
+      (html.match(/<button[^>]*class="button choice[^"]*"[^>]*disabled=""/g) ?? []).length,
+    ).toBe(2);
     // Nothing is revealed before the learner answers.
     expect(html).not.toContain("feedback");
     expect(html).not.toContain(">Next<");
   });
 
-  it("hides tone marks and colours before the answer when colours is after_answer", () => {
+  it("hides tone marks and colours before the answer and shows tone numbers with contour shapes", () => {
     const html = text(
       renderToString(
         <ListenChooseStep
@@ -492,8 +477,8 @@ describe("listen and choose step", () => {
             ...alwaysStep,
             instruction: "Listen. Tap the tone you hear.",
             choices: [
-              { id: "ma1", label: "Tone 1 — high and flat" },
-              { id: "ma2", label: "Tone 2 — rising" },
+              { id: "ma1", label: "Tone 1", tone: 1 },
+              { id: "ma2", label: "Tone 2", tone: 2 },
             ],
             colours: "after_answer",
           }}
@@ -502,8 +487,11 @@ describe("listen and choose step", () => {
         />,
       ),
     );
-    expect(html).toContain("Tone 1 — high and flat");
-    expect(html).toContain("Tone 2 — rising");
+    expect(html).toContain("Tone 1");
+    expect(html).toContain("Tone 2");
+    expect(html).toContain("tone-choice-number");
+    expect(html).toContain("tone-shape");
+    expect(html).not.toContain("high and flat");
     expect(html).not.toContain("mā");
     expect(html).not.toContain("má");
     expect(html).not.toContain("pinyin-tone-");
@@ -516,8 +504,8 @@ describe("listen and choose step", () => {
           step={{
             ...alwaysStep,
             choices: [
-              { id: "ma1", label: "Tone 1 — high and flat" },
-              { id: "ma2", label: "Tone 2 — rising" },
+              { id: "ma1", label: "Tone 1", tone: 1 },
+              { id: "ma2", label: "Tone 2", tone: 2 },
             ],
             colours: "never",
           }}
@@ -526,7 +514,8 @@ describe("listen and choose step", () => {
         />,
       ),
     );
-    expect(html).toContain("Tone 1 — high and flat");
+    expect(html).toContain("Tone 1");
+    expect(html).toContain("tone-shape");
     expect(html).not.toContain("mā");
     expect(html).not.toContain("pinyin-tone-");
   });
@@ -572,6 +561,27 @@ describe("recap, review and passport steps", () => {
     expect(html).not.toContain("Stamped");
   });
 
+  it("shows Chinese characters first in the passport and hides pinyin until tapped", () => {
+    const html = text(
+      renderToString(
+        <PassportStep
+          step={{ type: "passport", items: ["ma1_ma5", "ba4_ba5"] }}
+          lesson={lesson}
+          stepKey="hsk1-l01:1.14:2"
+          onDone={noop}
+        />,
+      ),
+    );
+    expect(html).toContain("妈妈");
+    expect(html).toContain("爸爸");
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain("Tap to hear and see pinyin");
+    expect(html).not.toContain("māma");
+    expect(html).not.toContain("bàba");
+    expect(html).not.toContain("mum");
+    expect(html).not.toContain("dad");
+  });
+
   it("renders the review as a numbered series of exercise steps", () => {
     const html = text(
       renderToString(
@@ -582,11 +592,11 @@ describe("recap, review and passport steps", () => {
             max: 8,
             exercises: [
               {
-                type: "trace",
-                shape: "dip",
-                audio: ["a1"],
-                instruction: "Trace the low line.",
-                feedback: { right: "Low and steady.", wrong: "Go down, stay low." },
+                type: "speak",
+                item: "a1",
+                mode: "tone",
+                max_tries: 2,
+                instruction: "Say ā.",
               },
             ],
           }}
@@ -597,8 +607,9 @@ describe("recap, review and passport steps", () => {
       ),
     );
     expect(html).toContain("Review 1 of 1");
-    expect(html).toContain("Trace the low line.");
-    expect(html).toContain("trace-pad");
+    expect(html).toContain('aria-label="Review progress"');
+    expect(html).toContain("Say ā.");
+    expect(html).toContain("Tries left: 2 of 2");
   });
 
   it("renders a review with no exercises as a card that can be continued", () => {
@@ -609,25 +620,6 @@ describe("recap, review and passport steps", () => {
     );
     expect(html).toContain("This review has no exercises yet.");
     expect(html).toContain("Continue");
-  });
-
-  it("shows the trace instruction and feedback from the step when given", () => {
-    const html = text(
-      renderToString(
-        <TraceStep
-          step={{
-            type: "trace",
-            shape: "flat",
-            audio: ["a1"],
-            instruction: "Trace the flat line. Tap ā to hear it while you draw.",
-          }}
-          lesson={lesson}
-          onDone={noop}
-        />,
-      ),
-    );
-    expect(html).toContain("Trace the flat line. Tap ā to hear it while you draw.");
-    expect(html).not.toContain("Trace the line while the sound plays.");
   });
 
   it("shows the speak instruction from the step when given", () => {
