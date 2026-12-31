@@ -76,6 +76,28 @@ describe("checkLesson", () => {
     expect(audioIdsUsedByLesson(lesson)).toEqual(["a1"]);
   });
 
+  it("rejects a step type that has no component yet", () => {
+    const withListen = LessonSchema.parse({
+      lesson_id: "hsk1-l01",
+      version: 1,
+      items: [{ id: "a1", kind: "syllable", pinyin: "ā", spoken: "ā", tone: 1, audio: "a1" }],
+      scenes: [
+        {
+          id: "1.4",
+          background: "hall",
+          steps: [
+            { type: "say", speaker: "tuantuan", text: "Listen." },
+            { type: "input", targets: ["a1"] },
+          ],
+        },
+      ],
+    });
+    const issues = checkLesson(withListen, manifest);
+    expect(issues).toContain(
+      "scene 1.4 step 2 (input): step type not implemented in the client yet",
+    );
+  });
+
   it("reports unknown audio ids, to_record audio, unknown items and duplicates", () => {
     const broken = LessonSchema.parse({
       lesson_id: "hsk1-l01",
@@ -105,6 +127,31 @@ describe("checkLesson", () => {
     expect(issues).toContain('audio id "ni3_hao3" is marked to_record and has no recording yet');
     expect(issues.some((issue) => issue.includes('unknown item "missing1"'))).toBe(true);
     expect(issues.some((issue) => issue.includes('unknown item "nope2"'))).toBe(true);
+  });
+
+  it("accepts the implemented step types added for lesson 1", () => {
+    const withNewSteps = LessonSchema.parse({
+      lesson_id: "hsk1-l01",
+      version: 1,
+      items: [{ id: "a1", kind: "syllable", pinyin: "ā", spoken: "ā", tone: 1, audio: "a1" }],
+      scenes: [
+        {
+          id: "1.4",
+          background: "hall",
+          steps: [
+            { type: "recap", text: "You met the sound." },
+            { type: "passport", items: ["a1"] },
+            {
+              type: "review",
+              min: 1,
+              max: 2,
+              exercises: [{ type: "trace", shape: "flat", audio: ["a1"] }],
+            },
+          ],
+        },
+      ],
+    });
+    expect(checkLesson(withNewSteps, manifest)).toEqual([]);
   });
 
   it("reports a missing manifest", () => {

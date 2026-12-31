@@ -1,4 +1,5 @@
 import type { PitchRange } from "@hsk-journey/voice";
+import { getItem, removeItem, setItem } from "../storage/persist";
 
 const RANGE_KEY = "hsk-journey:voice:v1";
 const STATE_KEY = "hsk-journey:calibration:v1";
@@ -6,17 +7,9 @@ const STATE_KEY = "hsk-journey:calibration:v1";
 /** Calibration is asked once, at first start: unresolved until completed or skipped. */
 export type CalibrationState = "unresolved" | "completed" | "skipped";
 
-function storage(): Storage | null {
-  try {
-    return typeof localStorage === "undefined" ? null : localStorage;
-  } catch {
-    return null;
-  }
-}
-
 /** Calibrated comfortable pitch range, if one is stored. */
 export function loadPitchRange(): PitchRange | null {
-  const raw = storage()?.getItem(RANGE_KEY);
+  const raw = getItem(RANGE_KEY);
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<PitchRange>;
@@ -30,7 +23,7 @@ export function loadPitchRange(): PitchRange | null {
 
 export function savePitchRange(range: PitchRange): void {
   try {
-    storage()?.setItem(RANGE_KEY, JSON.stringify(range));
+    setItem(RANGE_KEY, JSON.stringify(range));
   } catch {
     // Best effort only; the classifier falls back to contour-only checks without a range.
   }
@@ -38,14 +31,14 @@ export function savePitchRange(range: PitchRange): void {
 
 export function clearPitchRange(): void {
   try {
-    storage()?.removeItem(RANGE_KEY);
+    removeItem(RANGE_KEY);
   } catch {
     // Nothing to clear.
   }
 }
 
 export function loadCalibrationState(): CalibrationState {
-  const raw = storage()?.getItem(STATE_KEY);
+  const raw = getItem(STATE_KEY);
   return raw === "completed" || raw === "skipped" ? raw : "unresolved";
 }
 
@@ -58,7 +51,7 @@ export function isCalibrationResolved(): boolean {
 export function completeCalibration(range: PitchRange): void {
   savePitchRange(range);
   try {
-    storage()?.setItem(STATE_KEY, "completed");
+    setItem(STATE_KEY, "completed");
   } catch {
     // Best effort; the range is still saved.
   }
@@ -68,7 +61,7 @@ export function completeCalibration(range: PitchRange): void {
 export function skipCalibration(): void {
   clearPitchRange();
   try {
-    storage()?.setItem(STATE_KEY, "skipped");
+    setItem(STATE_KEY, "skipped");
   } catch {
     // Best effort.
   }
@@ -82,7 +75,7 @@ export function skipCalibration(): void {
 export function resetCalibration(): void {
   clearPitchRange();
   try {
-    storage()?.removeItem(STATE_KEY);
+    removeItem(STATE_KEY);
   } catch {
     // Best effort.
   }

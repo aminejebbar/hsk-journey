@@ -1,8 +1,14 @@
 /** Microphone capture through getUserMedia and an AudioWorklet. No audio leaves the device. */
+import { createLivePitchTracker, type VoicedSample } from "@hsk-journey/voice";
 
 export interface Recording {
   samples: Float32Array;
   sampleRate: number;
+}
+
+export interface CaptureOptions {
+  /** Called about every 80 ms while recording with the voiced samples found so far (live curve). */
+  onProgress?: (samples: VoicedSample[]) => void;
 }
 
 export class MicrophoneError extends Error {
@@ -43,7 +49,10 @@ function concatenate(chunks: Float32Array[]): Float32Array {
  * Record raw samples for `durationMs` milliseconds.
  * Call from a user gesture (click/tap); the permission prompt appears on the first call.
  */
-export async function recordPitch(durationMs: number): Promise<Recording> {
+export async function recordPitch(
+  durationMs: number,
+  options: CaptureOptions = {},
+): Promise<Recording> {
   if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
     throw new MicrophoneError(
       "This browser cannot record audio here. A secure context (https or localhost) is required.",
@@ -66,8 +75,21 @@ export async function recordPitch(durationMs: number): Promise<Recording> {
     const source = context.createMediaStreamSource(stream);
     const node = new AudioWorkletNode(context, "pitch-capture");
     const chunks: Float32Array[] = [];
+    const live = options.onProgress ? createLivePitchTracker() : null;
+    const liveSamples: VoicedSample[] = [];
+    let lastProgressAt = 0;
     node.port.onmessage = (event: MessageEvent<Float32Array>) => {
-      chunks.push(event.data);
+      const chunk = event.data;
+      chunks.push(chunk);
+      if (live && options.onProgress) {
+        const found = live.push(chunk, context.sampleRate);
+        if (found.length > 0) liveSamples.push(...found);
+        const now = performance.now();
+        if (now - lastProgressAt >= 80) {
+          lastProgressAt = now;
+          options.onProgress([...liveSamples]);
+        }
+      }
     };
     source.connect(node);
     // The processor writes no output, so connecting to the destination only keeps it pulled.

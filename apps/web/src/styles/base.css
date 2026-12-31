@@ -347,6 +347,61 @@ button:disabled {
   stroke-linecap: round;
 }
 
+.pitch-curve {
+  margin: 0;
+}
+
+.pitch-curve-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.pitch-curve-line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pitch-curve-target {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+}
+
+.pitch-curve-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.pitch-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pitch-legend-item::before {
+  content: "";
+  display: inline-block;
+  width: 1.5rem;
+  height: 0;
+  border-top: 3px solid var(--color-accent);
+}
+
+.pitch-legend-target::before {
+  border-top: 2px dashed var(--color-text-muted);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

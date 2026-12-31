@@ -1,4 +1,11 @@
-import type { Lesson, ListenChooseStep, Step } from "../packages/shared/src/index.ts";
+import {
+  IMPLEMENTED_STEP_TYPES,
+  type Lesson,
+  type ListenChooseStep,
+  type Step,
+} from "../packages/shared/src/index.ts";
+
+const IMPLEMENTED_STEPS: ReadonlySet<string> = new Set(IMPLEMENTED_STEP_TYPES);
 
 export interface ManifestFile {
   id: string;
@@ -136,6 +143,9 @@ export function checkLesson(lesson: Lesson, manifest: Manifest | null): string[]
   for (const scene of lesson.scenes) {
     scene.steps.forEach((step, index) => {
       const where = `scene ${scene.id} step ${index + 1} (${step.type})`;
+      if (!IMPLEMENTED_STEPS.has(step.type)) {
+        issues.push(`${where}: step type not implemented in the client yet`);
+      }
       if (step.type === "speak" && !itemIds.has(step.item)) {
         issues.push(`${where}: unknown item "${step.item}"`);
       }

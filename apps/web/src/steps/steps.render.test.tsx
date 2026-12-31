@@ -4,11 +4,13 @@ import { completeCalibration, skipCalibration } from "../audio/calibration";
 import { lesson } from "../content/lessons";
 import { saveCursor } from "../engine/progress";
 import { SceneEngine } from "../engine/SceneEngine";
+import { resetPersistence } from "../storage/persist";
 import { CalibrateStep, CalibrateStepActions } from "./CalibrateStep";
 import { ListenChooseStep } from "./ListenChooseStep";
 import { PassportStep } from "./PassportStep";
 import { RecapStep } from "./RecapStep";
 import { ReviewStep } from "./ReviewStep";
+import { PitchCurve } from "./PitchCurve";
 import { SayStep } from "./SayStep";
 import { SpeakStep } from "./SpeakStep";
 import { TraceStep } from "./TraceStep";
@@ -19,21 +21,8 @@ const noop = () => {};
 /** React inserts `<!-- -->` between adjacent text nodes; strip it for readable assertions. */
 const text = (html: string) => html.replace(/<!-- -->/g, "");
 
-class MemoryStorage {
-  private data = new Map<string, string>();
-  getItem(key: string): string | null {
-    return this.data.get(key) ?? null;
-  }
-  setItem(key: string, value: string): void {
-    this.data.set(key, value);
-  }
-  removeItem(key: string): void {
-    this.data.delete(key);
-  }
-}
-
 beforeEach(() => {
-  (globalThis as { localStorage?: unknown }).localStorage = new MemoryStorage();
+  resetPersistence();
 });
 
 afterEach(() => {
@@ -659,5 +648,78 @@ describe("recap, review and passport steps", () => {
     );
     expect(html).toContain("Say ā. Open your mouth wide and keep it high and flat.");
     expect(html).not.toContain("Say it out loud");
+  });
+});
+
+describe("pitch curve", () => {
+  it("draws the learner's curve as a solid line", () => {
+    const html = text(
+      renderToString(
+        <PitchCurve
+          samples={[
+            { timeMs: 100, semitone: 13 },
+            { timeMs: 500, semitone: 13.2 },
+          ]}
+          ariaLabel="Live pitch curve of your voice"
+        />,
+      ),
+    );
+    expect(html).toContain("pitch-curve-line");
+    expect(html).toContain("Live pitch curve of your voice");
+    expect(html).not.toContain("pitch-curve-target");
+    expect(html).not.toContain("Target: tone 1, flat");
+  });
+
+  it("overlays the flat tone 1 target with a dashed line and a text legend", () => {
+    const html = text(
+      renderToString(
+        <PitchCurve
+          samples={[
+            { timeMs: 100, semitone: 13 },
+            { timeMs: 500, semitone: 16 },
+          ]}
+          targetLevel={13}
+          ariaLabel="Your pitch curve overlaid with the flat tone 1 target"
+        />,
+      ),
+    );
+    expect(html).toContain("pitch-curve-line");
+    expect(html).toContain("pitch-curve-target");
+    expect(html).toContain("Your voice");
+    expect(html).toContain("Target: tone 1, flat");
+  });
+
+  it("shows no curve on the calibration step before a take starts", () => {
+    const html = text(
+      renderToString(
+        <CalibrateStep
+          step={{ type: "calibrate", prompts: ["Say aaa normally"] }}
+          lesson={lesson}
+          onDone={noop}
+        />,
+      ),
+    );
+    expect(html).not.toContain("pitch-curve");
+  });
+
+  it("shows no overlay on the speak step before a try is missed", () => {
+    const html = text(
+      renderToString(
+        <SpeakStep
+          step={{
+            type: "speak",
+            item: "a1",
+            mode: "tone",
+            max_tries: 2,
+            hint: "Hold the note. Don’t let it drop.",
+            on_pass: "open_gate",
+          }}
+          lesson={lesson}
+          onDone={noop}
+        />,
+      ),
+    );
+    expect(html).toContain("Say it");
+    expect(html).not.toContain("pitch-curve");
   });
 });
