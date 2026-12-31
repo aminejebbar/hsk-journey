@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Lesson } from "@hsk-journey/shared";
 import { playBeep } from "../audio/beep";
 import { isCalibrationResolved, resetCalibration } from "../audio/calibration";
+import { ProgressBar } from "../components/ProgressBar";
 import { StepView, type StepOutcome } from "../steps/StepView";
 import { clearSpeakAttempt } from "../steps/speakAttempt";
 import type { StepSignal } from "../steps/types";
 import { appendEventSafe, makeProgressEvent } from "../storage/events";
 import { applyCalibrationGate } from "./calibrationGate";
+import { lessonProgress } from "./lessonProgress";
 import {
   gateReducer,
   GATE_TIMING,
@@ -45,6 +47,7 @@ export function SceneEngine({ lesson }: SceneEngineProps) {
     () => applyCalibrationGate(lesson, cursor, calibrationResolved),
     [lesson, cursor, calibrationResolved],
   );
+  const progress = lessonProgress(lesson, effectiveCursor, calibrationResolved);
 
   useEffect(() => {
     saveCursor(effectiveCursor);
@@ -160,6 +163,12 @@ export function SceneEngine({ lesson }: SceneEngineProps) {
     <section className="scene" data-scene={scene.id} data-background={scene.background}>
       <SceneBackdrop background={scene.background} phase={gatePhase} />
       <div className="scene-content">
+        <div className="lesson-progress">
+          <ProgressBar label="Lesson progress" value={progress.current} max={progress.total} />
+          <p className="muted">
+            Step {progress.current} of {progress.total}
+          </p>
+        </div>
         <div className="scene-header">
           <p className="scene-label">Scene {scene.id}</p>
           <div className="button-row">

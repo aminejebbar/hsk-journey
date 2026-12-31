@@ -32,6 +32,8 @@ export const ItemSchema = z.object({
   spoken: z.string().min(1),
   tone: ToneSchema.optional(),
   hanzi: z.string().min(1).optional(),
+  /** Short English translation shown with the pinyin when the characters are revealed. */
+  meaning: z.string().min(1).optional(),
   /** Audio id, resolved through the chapter audio manifest. */
   audio: AudioIdSchema,
 });
@@ -59,6 +61,8 @@ export const ListenChoiceSchema = z.object({
   /** Audio id of this choice. */
   id: AudioIdSchema,
   label: z.string().min(1).optional(),
+  /** Tone represented by this choice, shown as a tone number and contour shape. */
+  tone: ToneSchema.optional(),
 });
 export type ListenChoice = z.infer<typeof ListenChoiceSchema>;
 
@@ -170,12 +174,11 @@ export const DragStepSchema = z.object({
 
 /**
  * One review exercise: a full step of a type the review can run (listen and
- * choose, trace, speak). Each exercise carries its own feedback, so the review
- * needs no separate content.
+ * choose, speak). Each exercise carries its own feedback, so the review needs
+ * no separate content. Tracing was removed after player feedback.
  */
 export const ReviewExerciseSchema = z.discriminatedUnion("type", [
   ListenChooseStepSchema,
-  TraceStepSchema,
   SpeakStepSchema,
 ]);
 export type ReviewExercise = z.infer<typeof ReviewExerciseSchema>;
@@ -228,7 +231,6 @@ export type StepType = Step["type"];
 export const IMPLEMENTED_STEP_TYPES = [
   "say",
   "calibrate",
-  "trace",
   "speak",
   "listen_choose",
   "review",

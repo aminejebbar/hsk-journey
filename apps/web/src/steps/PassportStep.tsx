@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Item, PassportStep as PassportStepData } from "@hsk-journey/shared";
+import { HanziReveal } from "../components/HanziReveal";
 import { loadPassportStamped, savePassportStamped, stampPassportItems } from "./passport";
 import type { StepProps } from "./types";
 
@@ -41,12 +42,15 @@ export function PassportStep({ step, lesson, stepKey = "", onDone }: StepProps<P
               key={item.id}
               className={stamped ? "passport-stamp passport-stamp-done" : "passport-stamp"}
             >
-              <span
-                className={`pinyin passport-pinyin${item.tone ? ` pinyin-tone-${item.tone}` : ""}`}
-              >
-                {item.pinyin}
-              </span>
-              {item.hanzi ? <span className="passport-hanzi">{item.hanzi}</span> : null}
+              {item.hanzi ? (
+                <HanziReveal item={item} className="passport-reveal" />
+              ) : (
+                <span
+                  className={`pinyin passport-pinyin${item.tone ? ` pinyin-tone-${item.tone}` : ""}`}
+                >
+                  {item.pinyin}
+                </span>
+              )}
               {stamped ? (
                 <span className="passport-mark">
                   <span aria-hidden="true">✓</span>

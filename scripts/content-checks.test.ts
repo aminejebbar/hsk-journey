@@ -39,7 +39,7 @@ const lesson = LessonSchema.parse({
       background: "security_gate",
       steps: [
         { type: "say", speaker: "tuantuan", text: "High and flat." },
-        { type: "trace", shape: "flat", audio: ["a1"] },
+        { type: "recap", text: "High and flat." },
         { type: "speak", item: "a1", mode: "tone", max_tries: 2 },
       ],
     },
@@ -129,6 +129,25 @@ describe("checkLesson", () => {
     expect(issues.some((issue) => issue.includes('unknown item "nope2"'))).toBe(true);
   });
 
+  it("rejects a trace step, which was removed after player feedback", () => {
+    const withTrace = LessonSchema.parse({
+      lesson_id: "hsk1-l01",
+      version: 1,
+      items: [{ id: "a1", kind: "syllable", pinyin: "ā", spoken: "ā", tone: 1, audio: "a1" }],
+      scenes: [
+        {
+          id: "1.4",
+          background: "hall",
+          steps: [{ type: "trace", shape: "flat", audio: ["a1"] }],
+        },
+      ],
+    });
+    const issues = checkLesson(withTrace, manifest);
+    expect(issues).toContain(
+      "scene 1.4 step 1 (trace): step type not implemented in the client yet",
+    );
+  });
+
   it("accepts the implemented step types added for lesson 1", () => {
     const withNewSteps = LessonSchema.parse({
       lesson_id: "hsk1-l01",
@@ -145,7 +164,13 @@ describe("checkLesson", () => {
               type: "review",
               min: 1,
               max: 2,
-              exercises: [{ type: "trace", shape: "flat", audio: ["a1"] }],
+              exercises: [
+                {
+                  type: "listen_choose",
+                  prompt_audio: ["a1"],
+                  choices: [{ id: "a1" }, { id: "a1" }],
+                },
+              ],
             },
           ],
         },
@@ -189,7 +214,15 @@ describe("review exercises and listen feedback coverage", () => {
             min: 4,
             max: 8,
             exercises: [
-              { type: "trace", shape: "flat", audio: ["a2"] },
+              {
+                type: "listen_choose",
+                prompt_audio: ["a2"],
+                choices: [{ id: "a2" }, { id: "a1" }],
+                feedback: {
+                  right: { a2: "Yes — á." },
+                  wrong: [{ heard: "a2", chose: "a1", text: "You chose ā." }],
+                },
+              },
               { type: "speak", item: "a1", mode: "tone" },
             ],
           },
@@ -213,7 +246,11 @@ describe("review exercises and listen feedback coverage", () => {
             {
               type: "review",
               exercises: [
-                { type: "trace", shape: "flat", audio: ["zz9"] },
+                {
+                  type: "listen_choose",
+                  prompt_audio: ["zz9"],
+                  choices: [{ id: "a1" }, { id: "a2" }],
+                },
                 { type: "speak", item: "nope", mode: "tone" },
               ],
             },
