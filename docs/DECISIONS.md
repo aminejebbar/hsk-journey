@@ -128,3 +128,11 @@ The main source has no `a3` or `o4`, both needed in lesson 1. The second source 
 - Real-phone testing (iPhone and Android) is postponed by Dev A for now. Tests run in desktop browsers, including headless Chromium at phone width with a synthetic microphone; no real voice and no real device is exercised.
 - **Effect on the M1 "Done when"**: M1 must not be marked as done until real-phone testing happens. The M1 "Done when" ("On an iPhone and an Android phone, scene 1.3 (security gate) plays, the gate opens on a flat tone, and it works without a mic") stays unchanged and open.
 - Issues whose acceptance depends on real-phone testing stay open until then: #7 (M1.2) and #10 (M1.5) are not closed by their implementation PRs. M5.1 (#31, test with 5 to 10 real beginners and tune tone thresholds) is where real voices and real phones are exercised. Issues that do not depend on a phone, such as #11 (M1.6), can close on their own.
+
+## Real-phone testing moves from M1 to M5 (2026-12-31, Dev A) — proposed by Dev A, to confirm with Dev B
+
+- Real-phone testing (iPhone and Android) moves from M1 to M5. It is **not done**; this entry records the move and supersedes the "Real-phone testing postponed" paragraph above, which kept M1 open until a phone test happened.
+- M1 is now about the desktop browser slice (including headless Chromium at phone width with a synthetic microphone). M1 issues can close without a real-phone test: #7 (M1.2), #10 (M1.5) and #11 (M1.6). The M1 milestone can be closed once those issues are closed.
+- The real-phone test is tracked as its own M5 issue: iPhone and Android run of Lesson 1 (calibration, live pitch curve, tone-1 gate opening on a flat tone, No mic path, resume after reload) with a real microphone and a real voice. It is not a condition for closing M1 anymore.
+- M5.1 (#31, test with 5 to 10 real beginners and tune tone thresholds) still covers real voices and real phones with beginners; the new M5 issue covers the device/microphone smoke test before that.
+- The M1 "Done when" line in `docs/ROADMAP.md` is not edited in this pass; when Dev B confirms, update the roadmap wording to drop the phone clause from M1 and add it to M5.
