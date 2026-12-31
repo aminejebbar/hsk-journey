@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Item, ListenChooseStep } from "@hsk-journey/shared";
-import { answerLabel, buildRounds, choiceView, feedbackFor, shuffle } from "./listenChooseLogic";
+import {
+  answerLabel,
+  buildRounds,
+  choiceView,
+  feedbackFor,
+  replayPlan,
+  shuffle,
+} from "./listenChooseLogic";
 
 const items: Item[] = [
   { id: "ma1", kind: "syllable", pinyin: "mā", spoken: "mā", tone: 1, audio: "ma1" },
@@ -160,5 +167,15 @@ describe("answerLabel", () => {
     expect(
       answerLabel({ ...step, choices: [{ id: "zz9" }, { id: "ma3" }] }, { items }, "zz9"),
     ).toBe("zz9");
+  });
+});
+
+describe("replayPlan", () => {
+  it("plays nothing after a correct answer", () => {
+    expect(replayPlan(true, "ma1", "ma1")).toEqual([]);
+  });
+
+  it("plays the correct sound then the chosen one after a wrong answer", () => {
+    expect(replayPlan(false, "ma1", "ma2")).toEqual(["ma1", "ma2"]);
   });
 });

@@ -34,6 +34,15 @@ export function buildRounds(
   return result.slice(0, total);
 }
 
+/**
+ * Sounds to play automatically after an answer: none after a correct answer
+ * (player feedback: no replay on success), the correct sound then the chosen
+ * one after a wrong answer so the difference is heard.
+ */
+export function replayPlan(correct: boolean, promptId: string, chose: string): string[] {
+  return correct ? [] : [promptId, chose];
+}
+
 export interface ListenFeedbackResult {
   correct: boolean;
   message: string;

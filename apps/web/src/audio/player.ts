@@ -26,6 +26,12 @@ export function audioUrl(id: string): string {
 /** Slow playback uses playbackRate 0.7 with pitch preserved (TECH_SPEC section 7). */
 export const SLOW_PLAYBACK_RATE = 0.7;
 
+/**
+ * All clips play at 55 % volume (about -5 dB) so the source recordings, whose
+ * peaks sit near 0 dBFS, sound softer and never clip on a phone speaker.
+ */
+export const PLAYBACK_VOLUME = 0.55;
+
 let current: HTMLAudioElement | null = null;
 let unlocked = false;
 
@@ -67,6 +73,7 @@ export function playAudio(id: string, options: PlayOptions = {}): void {
   const audio = new Audio(url);
   audio.preservesPitch = true;
   audio.playbackRate = options.slow ? SLOW_PLAYBACK_RATE : 1;
+  audio.volume = PLAYBACK_VOLUME;
   current = audio;
   audio.addEventListener("ended", () => {
     if (current === audio) current = null;

@@ -37,11 +37,21 @@ class FakeGain {
   connect() {}
 }
 
+class FakeFilter {
+  type = "";
+  frequency = new FakeParam();
+  connected: unknown[] = [];
+  connect(node: unknown) {
+    this.connected.push(node);
+  }
+}
+
 class FakeAudioContext {
   static instances: FakeAudioContext[] = [];
   currentTime = 0;
   destination = {};
   oscillator = new FakeOscillator();
+  filter = new FakeFilter();
   closed = false;
   resumed = false;
   constructor() {
@@ -52,6 +62,9 @@ class FakeAudioContext {
   }
   createGain() {
     return new FakeGain();
+  }
+  createBiquadFilter() {
+    return this.filter;
   }
   resume() {
     this.resumed = true;
@@ -73,13 +86,15 @@ describe("playBeep", () => {
     expect(playBeep()).toBe(false);
   });
 
-  it("plays a short 880 Hz sine beep with an envelope and closes the context when it ends", () => {
+  it("plays a softer low-passed 520 Hz sine beep with an envelope and closes the context when it ends", () => {
     (globalThis as { AudioContext?: unknown }).AudioContext = FakeAudioContext;
     expect(playBeep()).toBe(true);
     const context = FakeAudioContext.instances[0]!;
     expect(context.resumed).toBe(true);
     expect(context.oscillator.type).toBe("sine");
-    expect(context.oscillator.frequency.value).toBe(880);
+    expect(context.oscillator.frequency.value).toBe(520);
+    expect(context.filter.type).toBe("lowpass");
+    expect(context.filter.frequency.value).toBe(1800);
     expect(context.oscillator.started).toBe(1);
     expect(context.oscillator.stopped).toBe(1);
     context.oscillator.onended?.();
